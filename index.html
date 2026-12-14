@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#FAFAFA" />
-  <meta name="description" content="极简离线孕期自我胎动监测工具：早中晚自动归类、1小时倒计时、5分钟连续胎动自动合并、12小时折算与产检汇总图。" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="description" content="极简离线孕期自我胎动监测工具：早中晚自动归类、1小时倒计时、5分钟连续胎动自动合并、12小时折算与带趋势产检汇总图。" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -12,24 +13,42 @@
   <title>胎动计数 · 自我胎动监测</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FF9E6C'/%3E%3Cstop offset='100%25' stop-color='%23FF5C94'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 46s-14-8.8-14-19C18 21.3 22.3 17 27.4 17c2.9 0 4.6 1.6 4.6 1.6S33.7 17 36.6 17C41.7 17 46 21.3 46 27c0 10.2-14 19-14 19z' fill='%23FFF'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FFA270'/%3E%3Cstop offset='100%25' stop-color='%23FF5E96'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 46.8s-15.2-9.4-15.2-19.2c0-6 4.7-10 9.8-10 3.1 0 4.8 2 5.4 4 .6-2 2.3-4 5.4-4 5.1 0 9.8 4 9.8 10 0 9.8-15.2 19.2-15.2 19.2z' fill='%23FFF'/%3E%3C/svg%3E" />
   <style>
     :root {
+      --bg-outer: #F3F1F2;
       --bg: #FAFAFA;
       --surface: #FFFFFF;
       --surface-soft: #F6F4F5;
+      --surface-subtle: #FAF8F9;
       --text: #222021;
       --text-secondary: #746F71;
       --text-muted: #ABA5A8;
       --border: #F0ECEE;
+      --divider: #F5F2F3;
 
-      /* Luminous apricot-coral to translucent peach-pink calibrated to reference */
       --coral: #FF7A7E;
+      --coral-text: #D86274;
+      --coral-soft: #FFF3F4;
+      --coral-border: #F3DFE2;
+
       --grad-orb: linear-gradient(218deg, #FF9E6E 0%, #FF7484 52%, #FF5D96 100%);
       --grad-side: linear-gradient(215deg, #FF9970 0%, #FF6C8A 100%);
       --grad-cooldown: linear-gradient(215deg, #FFB870 0%, #F48F64 100%);
       --grad-header: linear-gradient(160deg, #FF9377 0%, #FF6F84 62%, #FF5E90 100%);
-      --coral-soft: #FFF3F4;
+
+      --orb-shell-bg: #FFFFFF;
+      --orb-shadow: 0 14px 40px rgba(255, 110, 140, 0.18), 0 0 24px rgba(255, 135, 155, 0.12), 0 2px 8px rgba(0, 0, 0, 0.025);
+      --orb-shadow-breathe: 0 14px 46px rgba(255, 110, 140, 0.28), 0 0 34px rgba(255, 135, 155, 0.22), 0 2px 10px rgba(0, 0, 0, 0.03);
+      --side-shadow: 0 8px 18px rgba(255, 114, 134, 0.24);
+      --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.042);
+
+      --watermark: rgba(0, 0, 0, 0.032);
+      --info-bg: #CFCBCC;
+      --slider-track: #E6E3E4;
+      --tl-line: #F6CDD2;
+      --chevron: #CFC9CB;
+      --modal-mask: rgba(28, 24, 25, 0.38);
 
       --ok: #469070;
       --ok-soft: #EEF7F2;
@@ -37,6 +56,8 @@
       --warn-soft: #FFF5E9;
       --danger: #D84A5A;
       --danger-soft: #FFF2F4;
+      --danger-text: #8E2C37;
+      --danger-title: #B43240;
 
       /* Crisp small border-radius system */
       --r-card: 8px;
@@ -51,6 +72,54 @@
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
+    /* Automatic Eye-Friendly Warm Charcoal Dark Mode (Zero UI toggle) */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-outer: #100E0F;
+        --bg: #161415;
+        --surface: #211E1F;
+        --surface-soft: #2A2628;
+        --surface-subtle: #252223;
+        --text: #F0EBEC;
+        --text-secondary: #A9A0A3;
+        --text-muted: #766E71;
+        --border: #312C2E;
+        --divider: #2B2729;
+
+        --coral: #EB7680;
+        --coral-text: #F08594;
+        --coral-soft: rgba(235, 118, 128, 0.14);
+        --coral-border: rgba(235, 118, 128, 0.24);
+
+        --grad-orb: linear-gradient(218deg, #E28661 0%, #D96477 52%, #CE5284 100%);
+        --grad-side: linear-gradient(215deg, #DC8262 0%, #CE5F7C 100%);
+        --grad-cooldown: linear-gradient(215deg, #D9975A 0%, #C87852 100%);
+        --grad-header: linear-gradient(160deg, #B8655A 0%, #B34E64 62%, #A6436C 100%);
+
+        --orb-shell-bg: #272325;
+        --orb-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), 0 0 26px rgba(220, 96, 124, 0.16);
+        --orb-shadow-breathe: 0 12px 42px rgba(0, 0, 0, 0.5), 0 0 38px rgba(220, 96, 124, 0.28);
+        --side-shadow: 0 6px 16px rgba(0, 0, 0, 0.36);
+        --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+
+        --watermark: rgba(255, 255, 255, 0.032);
+        --info-bg: #4B4547;
+        --slider-track: #3B3538;
+        --tl-line: #4C343A;
+        --chevron: #5E5659;
+        --modal-mask: rgba(0, 0, 0, 0.62);
+
+        --ok: #65B28E;
+        --ok-soft: rgba(101, 178, 142, 0.14);
+        --warn: #E29B4D;
+        --warn-soft: rgba(226, 155, 77, 0.14);
+        --danger: #EC6876;
+        --danger-soft: rgba(236, 104, 118, 0.14);
+        --danger-text: #E5A5AC;
+        --danger-title: #F3828E;
+      }
+    }
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -59,7 +128,7 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: #F3F1F2;
+      background: var(--bg-outer);
       color: var(--text);
       font-family: var(--sans);
       line-height: 1.5;
@@ -79,7 +148,7 @@
       background: var(--bg);
       position: relative;
       overflow-x: hidden;
-      box-shadow: 0 0 40px rgba(0, 0, 0, 0.035);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.04);
     }
 
     .tabular {
@@ -122,16 +191,16 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      border: 1.25px solid rgba(255, 118, 134, 0.65);
-      background: #FFFFFF;
-      color: #FF6F82;
+      border: 1.25px solid rgba(255, 118, 134, 0.62);
+      background: var(--surface);
+      color: var(--coral);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       position: relative;
       transition: all 0.2s ease;
-      box-shadow: 0 2px 10px rgba(255, 114, 134, 0.1);
+      box-shadow: 0 2px 10px rgba(255, 114, 134, 0.09);
       flex-shrink: 0;
       padding: 0;
     }
@@ -140,30 +209,28 @@
       transform: scale(0.92);
     }
 
-    .music-btn:not(.playing)::after {
-      content: "";
-      position: absolute;
-      width: 20px;
-      height: 1.35px;
-      background: #FF6F82;
-      transform: rotate(-42deg);
-      border-radius: 2px;
-      opacity: 0.85;
+    .music-btn .slash-group {
+      transition: opacity 0.2s ease;
+    }
+
+    .music-btn.playing .slash-group {
+      opacity: 0;
     }
 
     .music-btn.playing {
       background: var(--coral-soft);
-      border-color: #FF6B84;
+      border-color: var(--coral);
       box-shadow: 0 0 0 4px rgba(255, 107, 132, 0.12);
     }
 
-    .music-btn.playing svg {
+    .music-btn.playing .note-body {
+      transform-origin: center;
       animation: musicFloat 2.4s ease-in-out infinite;
     }
 
     @keyframes musicFloat {
       0%, 100% { transform: scale(1) rotate(0deg); }
-      50% { transform: scale(1.08) rotate(-8deg); }
+      50% { transform: scale(1.07) rotate(-7deg); }
     }
 
     .track-chip {
@@ -172,7 +239,7 @@
       gap: 3px;
       border: none;
       background: transparent;
-      color: #D9697B;
+      color: var(--coral-text);
       border-radius: var(--r-sm);
       padding: 3px 6px;
       font-size: 11.5px;
@@ -200,9 +267,15 @@
       color: #FFFFFF;
     }
 
+    .nav-right-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .nav-icon-btn {
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: var(--r-ctrl);
       border: none;
       background: transparent;
@@ -212,19 +285,28 @@
       justify-content: center;
       cursor: pointer;
       padding: 0;
-      transition: transform 0.15s ease;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .nav-icon-btn.frosted {
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(4px);
+      width: 32px;
+      height: 30px;
     }
 
     .nav-icon-btn:active {
-      transform: scale(0.9);
+      transform: scale(0.92);
     }
 
     .nav-action-btn {
-      border: 1px solid rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.4);
       background: rgba(255, 255, 255, 0.16);
       color: #FFFFFF;
       border-radius: var(--r-ctrl);
-      padding: 4px 10px;
+      height: 30px;
+      padding: 0 10px;
       font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
@@ -255,7 +337,7 @@
       font-size: clamp(24px, 7.2vw, 31px);
       font-weight: 700;
       letter-spacing: 3px;
-      color: rgba(0, 0, 0, 0.032);
+      color: var(--watermark);
       white-space: nowrap;
       pointer-events: none;
       user-select: none;
@@ -268,14 +350,14 @@
       font-size: 31px;
       font-weight: 600;
       letter-spacing: 2.5px;
-      color: #242122;
+      color: var(--text);
       line-height: 1.25;
     }
 
     .hero-subtitle {
       margin-top: 10px;
       font-size: 13.5px;
-      color: #706B6D;
+      color: var(--text-secondary);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -287,7 +369,7 @@
       height: 16px;
       border-radius: 50%;
       border: none;
-      background: #CFCBCC;
+      background: var(--info-bg);
       color: #FFFFFF;
       font-size: 10.5px;
       font-weight: 700;
@@ -322,8 +404,8 @@
       gap: 6px;
       max-width: 100%;
       border: none;
-      background: #FFF2F3;
-      color: #C74959;
+      background: var(--danger-soft);
+      color: var(--danger);
       border-radius: var(--r-ctrl);
       padding: 5px 11px;
       font-size: 12px;
@@ -340,7 +422,7 @@
       width: 5.5px;
       height: 5.5px;
       border-radius: 50%;
-      background: #E25563;
+      background: var(--danger);
       flex-shrink: 0;
     }
 
@@ -357,7 +439,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 18px 10px 24px;
+      padding: 18px 10px 20px;
     }
 
     .orb-row {
@@ -397,32 +479,39 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 8px 18px rgba(255, 114, 134, 0.24);
+      box-shadow: var(--side-shadow);
       transition: transform 0.15s ease;
     }
 
     .side-label {
       font-size: 12px;
-      color: #5C5759;
+      color: var(--text-secondary);
       white-space: nowrap;
       letter-spacing: 0.2px;
     }
 
-    /* Center Pearl-Ring Orb matching Reference 2982_2.jpg */
+    /* Center Pearl-Ring Orb with Gentle Breathing Halo while Counting */
     .orb-shell {
       position: relative;
       width: clamp(192px, 53vw, 224px);
       height: clamp(192px, 53vw, 224px);
       border-radius: 50%;
-      background: #FFFFFF;
+      background: var(--orb-shell-bg);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow:
-        0 14px 40px rgba(255, 110, 140, 0.18),
-        0 0 24px rgba(255, 135, 155, 0.12),
-        0 2px 8px rgba(0, 0, 0, 0.025);
+      box-shadow: var(--orb-shadow);
       flex-shrink: 0;
+      transition: box-shadow 0.4s ease;
+    }
+
+    .orb-shell.breathing {
+      animation: orbBreathe 4.2s ease-in-out infinite;
+    }
+
+    @keyframes orbBreathe {
+      0%, 100% { box-shadow: var(--orb-shadow); }
+      50% { box-shadow: var(--orb-shadow-breathe); }
     }
 
     .orb-ring-svg {
@@ -442,7 +531,7 @@
 
     .orb-ring-bar {
       fill: none;
-      stroke: #FF788C;
+      stroke: var(--coral);
       stroke-width: 2.4;
       stroke-linecap: round;
       transition: stroke-dashoffset 0.35s linear, stroke 0.25s ease;
@@ -468,7 +557,7 @@
       overflow: hidden;
       user-select: none;
       touch-action: manipulation;
-      box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.24);
+      box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.22);
       transition: transform 0.12s ease, background 0.25s ease;
       font-family: inherit;
     }
@@ -507,9 +596,9 @@
     }
 
     .orb-play-icon {
-      width: 32px;
-      height: 32px;
-      margin-left: 4px;
+      width: 34px;
+      height: 34px;
+      transform: translateX(2px);
       filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.1));
     }
 
@@ -519,12 +608,23 @@
       margin-top: 7px;
       letter-spacing: 0.3px;
       pointer-events: none;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    .orb-sub-text.merge-flash {
+      animation: mergePulse 0.45s ease;
+    }
+
+    @keyframes mergePulse {
+      0% { transform: scale(1); opacity: 0.88; }
+      40% { transform: scale(1.09); opacity: 1; }
+      100% { transform: scale(1); opacity: 0.88; }
     }
 
     .ripple {
       position: absolute;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.34);
+      background: rgba(255, 255, 255, 0.32);
       transform: scale(0);
       animation: rippleOut 0.58s ease-out;
       pointer-events: none;
@@ -534,7 +634,7 @@
       to { transform: scale(2.8); opacity: 0; }
     }
 
-    /* Aligned Effective / Taps Readout (3-column grid for exact centering) */
+    /* Aligned Effective / Taps Readout + Floating +1 Micro-Feedback */
     .count-readout {
       margin-top: 38px;
       display: grid;
@@ -542,30 +642,63 @@
       row-gap: 6px;
       align-items: baseline;
       justify-items: center;
+      position: relative;
+    }
+
+    .count-num-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .count-num {
       font-size: 36px;
       font-weight: 300;
-      color: #2B2729;
+      color: var(--text);
       line-height: 1.05;
+    }
+
+    .float-plus {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--coral);
+      pointer-events: none;
+      white-space: nowrap;
+      animation: floatUpFade 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .float-plus.muted {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.9); }
+      22% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -22px) scale(0.96); }
     }
 
     .count-slash {
       font-size: 26px;
       font-weight: 200;
-      color: #6B6568;
+      color: var(--text-secondary);
       line-height: 1.05;
     }
 
     .count-lbl {
       font-size: 12.5px;
-      color: #7D7779;
+      color: var(--text-secondary);
     }
 
     /* Subtle fallback link only during counting */
     .live-foot {
-      margin-top: 18px;
+      margin-top: 16px;
       min-height: 26px;
       display: flex;
       align-items: center;
@@ -591,39 +724,47 @@
 
     .end-session-link:active {
       color: var(--text-secondary);
-      background: rgba(0, 0, 0, 0.035);
+      background: var(--surface-soft);
     }
 
-    /* Borderless Ultra-Faint Single Line at Bottom of Home */
+    /* Borderless Ultra-Faint Bottom Line with 1-Step Report Quick Entry */
     .home-whisper-dock {
-      padding: 8px 20px calc(22px + var(--safe-bottom));
-      text-align: center;
+      padding: 8px 16px calc(22px + var(--safe-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: calc(52px + var(--safe-bottom));
     }
 
-    .whisper-line-btn {
+    .whisper-btn {
       border: none;
       background: transparent;
-      color: #ACA6A9;
+      color: var(--text-muted);
       font-size: 12px;
       letter-spacing: 0.2px;
-      padding: 6px 10px;
+      padding: 6px 8px;
       border-radius: var(--r-sm);
       cursor: pointer;
       font-family: inherit;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
       white-space: nowrap;
-      transition: color 0.15s ease;
+      transition: opacity 0.15s ease;
     }
 
-    .whisper-line-btn:active {
-      color: #756E71;
+    .whisper-btn:active {
+      opacity: 0.65;
     }
 
-    .whisper-line-btn .whisper-em {
-      color: #D87785;
+    .whisper-btn.accent {
+      color: var(--coral-text);
       font-weight: 500;
+    }
+
+    .whisper-sep {
+      color: var(--border);
+      font-size: 11px;
+      user-select: none;
+      padding: 0 2px;
     }
 
     /* ==========================================
@@ -638,10 +779,10 @@
 
     .gestation-card {
       width: 100%;
-      background: #FFFFFF;
+      background: var(--surface);
       border-radius: var(--r-card);
       padding: 34px 24px 62px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.04);
+      box-shadow: var(--card-shadow);
       position: relative;
     }
 
@@ -661,7 +802,7 @@
     .slider-big-num {
       font-size: 32px;
       font-weight: 500;
-      color: #242122;
+      color: var(--text);
     }
 
     .slider-unit {
@@ -676,7 +817,7 @@
       width: 100%;
       height: 3px;
       border-radius: 99px;
-      background: #E6E3E4;
+      background: var(--slider-track);
       outline: none;
       margin: 12px 0;
     }
@@ -687,9 +828,9 @@
       width: 28px;
       height: 28px;
       border-radius: 50%;
-      background: #FFFFFF;
-      border: 1px solid #F2EEF0;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
       cursor: pointer;
     }
 
@@ -697,9 +838,9 @@
       width: 28px;
       height: 28px;
       border-radius: 50%;
-      background: #FFFFFF;
-      border: 1px solid #F2EEF0;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
       cursor: pointer;
     }
 
@@ -707,16 +848,15 @@
       display: flex;
       justify-content: space-between;
       font-size: 12px;
-      color: #8A8587;
+      color: var(--text-muted);
       margin-top: 8px;
       padding: 0 2px;
     }
 
-    /* Ultra-minimal borderless due-date row */
     .due-preview-row {
       margin-top: 14px;
       padding-top: 16px;
-      border-top: 1px solid #F5F2F3;
+      border-top: 1px solid var(--divider);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -733,7 +873,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      color: #D86274;
+      color: var(--coral-text);
       font-size: 13.5px;
       font-weight: 500;
     }
@@ -762,7 +902,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(255, 102, 132, 0.34);
+      box-shadow: 0 10px 24px rgba(255, 102, 132, 0.3);
       transition: transform 0.15s ease;
     }
 
@@ -805,17 +945,17 @@
     }
 
     .history-sheet {
-      background: #FFFFFF;
+      background: var(--surface);
       border-radius: var(--r-card);
       padding: 16px 16px 24px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.045);
+      box-shadow: var(--card-shadow);
       flex: 1;
     }
 
     .seg-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: #F6F4F5;
+      background: var(--surface-soft);
       border-radius: var(--r-ctrl);
       padding: 3px;
       margin-bottom: 20px;
@@ -835,10 +975,10 @@
     }
 
     .seg-tab.active {
-      background: #FFFFFF;
-      color: #FF6480;
+      background: var(--surface);
+      color: var(--coral);
       font-weight: 600;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }
 
     .sub-panel {
@@ -850,7 +990,7 @@
       animation: pageFade 0.18s ease;
     }
 
-    /* Clean Sparse Vertical Timeline (Recorded entries only, click row to edit) */
+    /* Clean Sparse Vertical Timeline */
     .timeline-day {
       margin-bottom: 18px;
     }
@@ -873,21 +1013,21 @@
     }
 
     .tl-row.clickable:active {
-      background: #FAF7F8;
+      background: var(--surface-soft);
     }
 
     .tl-left {
       text-align: right;
       padding-right: 6px;
       font-size: 12.5px;
-      color: #827D7F;
+      color: var(--text-secondary);
       line-height: 24px;
     }
 
     .tl-row.day-head .tl-left {
       font-size: 13.5px;
       font-weight: 700;
-      color: #2A2728;
+      color: var(--text);
     }
 
     .tl-axis {
@@ -903,7 +1043,7 @@
       top: 19px;
       bottom: -14px;
       width: 1.4px;
-      background: #F6CDD2;
+      background: var(--tl-line);
     }
 
     .timeline-day .tl-row:last-child .tl-line {
@@ -933,7 +1073,7 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #FF7E84;
+      background: var(--coral);
       position: relative;
       z-index: 2;
       margin-top: 8.5px;
@@ -952,7 +1092,7 @@
       gap: 6px;
       font-size: 13.5px;
       font-weight: 600;
-      color: #2A2728;
+      color: var(--text);
       line-height: 24px;
     }
 
@@ -962,12 +1102,12 @@
       justify-content: space-between;
       gap: 8px;
       font-size: 13.5px;
-      color: #464243;
+      color: var(--text);
       line-height: 24px;
     }
 
     .tl-slot-chevron {
-      color: #CFC9CB;
+      color: var(--chevron);
       flex-shrink: 0;
     }
 
@@ -982,9 +1122,9 @@
       margin: 4px 0 6px;
       padding: 6px 9px;
       border-radius: var(--r-sm);
-      border-left: 2.5px solid #E25563;
-      background: #FFF6F7;
-      color: #A63643;
+      border-left: 2.5px solid var(--danger);
+      background: var(--danger-soft);
+      color: var(--danger-text);
       font-size: 12px;
       line-height: 1.5;
     }
@@ -1048,51 +1188,21 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      border: 2px solid #FF6B84;
-      background: #FFFFFF;
+      border: 2px solid var(--coral);
+      background: var(--surface);
     }
 
     .legend-dot-alert {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #D84A5A;
+      background: var(--danger);
     }
 
     .legend-dash {
       width: 12px;
       height: 0;
-      border-top: 1.6px dashed #469070;
-    }
-
-    .trend-action-wrap {
-      margin-top: 22px;
-      padding-top: 16px;
-      border-top: 1px solid #F5F2F3;
-      display: flex;
-      justify-content: center;
-    }
-
-    .trend-report-btn {
-      width: 100%;
-      border: 1px solid #F3DFE2;
-      background: #FFF8F8;
-      color: #D4586A;
-      border-radius: var(--r-ctrl);
-      padding: 10px 14px;
-      font-size: 13.5px;
-      font-weight: 500;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-family: inherit;
-      transition: transform 0.12s ease;
-    }
-
-    .trend-report-btn:active {
-      transform: scale(0.985);
+      border-top: 1.6px dashed var(--ok);
     }
 
     .empty-block {
@@ -1108,7 +1218,7 @@
       display: inline-block;
       border: none;
       background: transparent;
-      color: #E06B7D;
+      color: var(--coral-text);
       font-size: 12.5px;
       cursor: pointer;
       padding: 4px 8px;
@@ -1121,7 +1231,7 @@
     .modal-mask {
       position: fixed;
       inset: 0;
-      background: rgba(28, 24, 25, 0.38);
+      background: var(--modal-mask);
       backdrop-filter: blur(2px);
       -webkit-backdrop-filter: blur(2px);
       display: none;
@@ -1146,10 +1256,10 @@
       max-width: 360px;
       max-height: 84dvh;
       overflow-y: auto;
-      background: #FFFFFF;
+      background: var(--surface);
       border-radius: var(--r-modal);
       padding: 18px 18px 16px;
-      box-shadow: 0 16px 46px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.22);
       animation: popIn 0.18s ease;
     }
 
@@ -1177,7 +1287,7 @@
       height: 28px;
       border-radius: var(--r-sm);
       border: none;
-      background: #F5F2F3;
+      background: var(--surface-soft);
       color: var(--text-secondary);
       font-size: 16px;
       cursor: pointer;
@@ -1186,7 +1296,7 @@
       justify-content: center;
     }
 
-    /* Tiered Tool Menu inside Right Top-bar Modal */
+    /* Tiered Tool Menu */
     .menu-hero-card {
       width: 100%;
       border: none;
@@ -1201,8 +1311,8 @@
       cursor: pointer;
       text-align: left;
       font-family: inherit;
-      box-shadow: 0 8px 20px rgba(255, 110, 134, 0.24);
-      transition: transform 0.14s ease, opacity 0.14s ease;
+      box-shadow: 0 8px 20px rgba(255, 110, 134, 0.22);
+      transition: transform 0.14s ease;
       margin-bottom: 14px;
     }
 
@@ -1254,7 +1364,7 @@
       justify-content: space-between;
       width: 100%;
       border: none;
-      border-bottom: 1px solid #F5F2F3;
+      border-bottom: 1px solid var(--divider);
       background: transparent;
       padding: 11px 2px;
       cursor: pointer;
@@ -1281,7 +1391,7 @@
     }
 
     .menu-item-left svg {
-      color: #FF7889;
+      color: var(--coral);
       flex-shrink: 0;
     }
 
@@ -1307,8 +1417,8 @@
     }
 
     .menu-data-btn {
-      border: 1px solid #F0ECEE;
-      background: #FAF8F9;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
       color: var(--text-secondary);
       border-radius: var(--r-ctrl);
       padding: 9px 6px;
@@ -1325,25 +1435,25 @@
     }
 
     .menu-data-btn svg {
-      color: #9A9396;
+      color: var(--text-muted);
     }
 
     .menu-data-btn:active {
       transform: scale(0.96);
-      background: #F3EFF1;
+      background: var(--surface-soft);
     }
 
     .menu-foot-danger {
       margin-top: 14px;
       padding-top: 10px;
-      border-top: 1px solid #F5F2F3;
+      border-top: 1px solid var(--divider);
       text-align: center;
     }
 
     .weak-danger-link {
       border: none;
       background: transparent;
-      color: #B8AEB1;
+      color: var(--text-muted);
       font-size: 12px;
       padding: 6px 12px;
       border-radius: var(--r-sm);
@@ -1354,7 +1464,7 @@
 
     .weak-danger-link:hover,
     .weak-danger-link:active {
-      color: #C85A66;
+      color: var(--danger);
     }
 
     .dialog-body {
@@ -1362,6 +1472,50 @@
       color: var(--text-secondary);
       line-height: 1.65;
       margin: 0 0 16px;
+    }
+
+    .receipt-hero {
+      text-align: center;
+      padding: 10px 8px 16px;
+    }
+
+    .receipt-count {
+      font-size: 42px;
+      font-weight: 300;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .receipt-unit {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-left: 3px;
+    }
+
+    .receipt-sub {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .receipt-note {
+      margin: 0 0 16px;
+      padding: 9px 11px;
+      border-radius: var(--r-ctrl);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+
+    .receipt-note.warn {
+      background: var(--danger-soft);
+      color: var(--danger-text);
+      border-left: 3px solid var(--danger);
+      border-radius: 0 var(--r-ctrl) var(--r-ctrl) 0;
     }
 
     .alert-detail-list {
@@ -1372,19 +1526,30 @@
     }
 
     .alert-detail-item {
-      background: #FFF6F7;
-      border-left: 3px solid #E25563;
+      background: var(--danger-soft);
+      border-left: 3px solid var(--danger);
       border-radius: 0 var(--r-ctrl) var(--r-ctrl) 0;
       padding: 9px 11px;
       font-size: 13px;
-      color: #8E2C37;
+      color: var(--danger-text);
       line-height: 1.55;
     }
 
     .alert-detail-item strong {
       display: block;
       margin-bottom: 2px;
-      color: #B43240;
+      color: var(--danger-title);
+    }
+
+    .reassure-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--r-ctrl);
+      padding: 9px 11px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 14px;
     }
 
     .dialog-stack {
@@ -1413,7 +1578,7 @@
       background: var(--grad-side);
       color: #FFFFFF;
       font-weight: 600;
-      box-shadow: 0 4px 12px rgba(255, 108, 132, 0.22);
+      box-shadow: 0 4px 12px rgba(255, 108, 132, 0.2);
     }
 
     .dialog-btn.danger {
@@ -1424,7 +1589,7 @@
     }
 
     .dialog-btn.subtle {
-      background: #F5F2F3;
+      background: var(--surface-soft);
       color: var(--text-secondary);
     }
 
@@ -1445,7 +1610,7 @@
       padding: 11px 13px;
       border-radius: var(--r-ctrl);
       border: 1px solid var(--border);
-      background: #FAFAFA;
+      background: var(--surface-subtle);
       color: var(--text);
       font-size: 13.5px;
       cursor: pointer;
@@ -1454,9 +1619,9 @@
     }
 
     .track-option.active {
-      border-color: #FF7B89;
+      border-color: var(--coral);
       background: var(--coral-soft);
-      color: #C74658;
+      color: var(--coral-text);
       font-weight: 600;
     }
 
@@ -1472,6 +1637,7 @@
       border: 1px solid var(--border);
       border-radius: var(--r-ctrl);
       margin-bottom: 12px;
+      background: #FFFFFF;
     }
 
     .reminder-grid {
@@ -1482,7 +1648,7 @@
     }
 
     .reminder-cell {
-      background: #FAFAFA;
+      background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: var(--r-ctrl);
       padding: 8px;
@@ -1500,7 +1666,7 @@
       width: 100%;
       border: 1px solid var(--border);
       border-radius: var(--r-sm);
-      background: #FFFFFF;
+      background: var(--surface);
       padding: 4px 2px;
       font-size: 13px;
       text-align: center;
@@ -1515,24 +1681,28 @@
     .guide-block h4 {
       margin: 0 0 6px;
       font-size: 14px;
-      color: #E05A6D;
+      color: var(--coral-text);
     }
 
     .guide-block ul {
       margin: 0;
       padding-left: 18px;
       font-size: 13.5px;
-      color: #3D393A;
+      color: var(--text-secondary);
       line-height: 1.7;
     }
 
+    .guide-block strong {
+      color: var(--text);
+    }
+
     .guide-alert-box {
-      background: #FFF6F7;
-      border-left: 3px solid #E25563;
+      background: var(--danger-soft);
+      border-left: 3px solid var(--danger);
       padding: 10px 12px;
       border-radius: 0 var(--r-ctrl) var(--r-ctrl) 0;
       font-size: 13px;
-      color: #8E2C37;
+      color: var(--danger-text);
       line-height: 1.65;
     }
 
@@ -1553,7 +1723,7 @@
       padding: 9px 11px;
       border-radius: var(--r-ctrl);
       border: 1px solid var(--border);
-      background: #FAFAFA;
+      background: var(--surface-subtle);
       color: var(--text);
       font-size: 14px;
       font-family: inherit;
@@ -1569,13 +1739,13 @@
       display: block;
     }
 
-    /* Toast */
+    /* Toast (Only for low-frequency system notifications) */
     .toast {
       position: fixed;
       top: calc(16px + var(--safe-top));
       left: 50%;
       transform: translateX(-50%) translateY(-16px);
-      background: rgba(34, 31, 32, 0.9);
+      background: rgba(34, 31, 32, 0.92);
       color: #FFFFFF;
       padding: 8px 14px;
       border-radius: var(--r-ctrl);
@@ -1590,6 +1760,13 @@
       text-overflow: ellipsis;
     }
 
+    @media (prefers-color-scheme: dark) {
+      .toast {
+        background: rgba(52, 47, 49, 0.96);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+    }
+
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
@@ -1601,14 +1778,20 @@
 
     <!-- ==================== PAGE 1: MINIMALIST HOME ==================== -->
     <section id="page-home" class="page active">
-      <!-- Top Symmetric Circular Buttons (Left: Music, Right: Tools Menu) -->
+      <!-- Top Symmetric Circular Buttons (Left: Refined Music Note, Right: Refined Controls) -->
       <div class="home-top-bar">
         <div class="home-top-left">
           <button class="circle-outline-btn music-btn" id="musicToggleBtn" type="button" aria-label="开关舒缓轻音乐" title="点击播放或暂停音乐">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 18V5l12-2v13"/>
-              <circle cx="6" cy="18" r="3"/>
-              <circle cx="18" cy="16" r="3"/>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
+              <g class="note-body">
+                <path d="M9.5 17.2V6.8L18.5 5v10.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                <ellipse cx="7.4" cy="17.5" rx="2.6" ry="2.1" transform="rotate(-14 7.4 17.5)" fill="currentColor"/>
+                <ellipse cx="16.4" cy="15.7" rx="2.6" ry="2.1" transform="rotate(-14 16.4 15.7)" fill="currentColor"/>
+              </g>
+              <g class="slash-group">
+                <line x1="4.4" y1="19.6" x2="19.6" y2="4.4" stroke="var(--surface)" stroke-width="3.6" stroke-linecap="round"/>
+                <line x1="4.8" y1="19.2" x2="19.2" y2="4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </g>
             </svg>
           </button>
           <button class="track-chip" id="trackChipBtn" type="button" title="切换曲目">
@@ -1618,10 +1801,11 @@
         </div>
 
         <button class="circle-outline-btn" id="openToolsBtn" type="button" aria-label="工具与数据" title="工具与数据">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-            <circle cx="6" cy="12" r="1.7"/>
-            <circle cx="12" cy="12" r="1.7"/>
-            <circle cx="18" cy="12" r="1.7"/>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+            <line x1="5" y1="8.5" x2="19" y2="8.5"/>
+            <line x1="5" y1="15.5" x2="19" y2="15.5"/>
+            <circle cx="15" cy="8.5" r="2" fill="var(--surface)"/>
+            <circle cx="9" cy="15.5" r="2" fill="var(--surface)"/>
           </svg>
         </button>
       </div>
@@ -1644,30 +1828,37 @@
         </button>
       </div>
 
-      <!-- Center Orb & Symmetric Side Actions -->
+      <!-- Center Orb & Solid-White Knockout Side Actions -->
       <div class="main-stage">
         <div class="orb-row">
           <button class="side-action" id="goGestationBtn" type="button">
             <span class="side-circle">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="16" rx="2.5"/>
-                <line x1="7" y1="9" x2="13" y2="9"/>
-                <line x1="7" y1="14" x2="17" y2="14"/>
-                <circle cx="16" cy="9" r="1.2" fill="currentColor" stroke="none"/>
+              <!-- Solid white rounded card with knocked-out slider tracks -->
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+                <defs>
+                  <mask id="gestMask">
+                    <rect width="24" height="24" fill="#FFF"/>
+                    <rect x="6.5" y="8.4" width="11" height="1.8" rx="0.9" fill="#000"/>
+                    <circle cx="14.2" cy="9.3" r="2.1" fill="#000"/>
+                    <rect x="6.5" y="13.8" width="11" height="1.8" rx="0.9" fill="#000"/>
+                    <circle cx="9.8" cy="14.7" r="2.1" fill="#000"/>
+                  </mask>
+                </defs>
+                <rect x="3.5" y="4.5" width="17" height="15" rx="3.4" fill="#FFFFFF" mask="url(#gestMask)"/>
               </svg>
             </span>
             <span class="side-label">修改孕周</span>
           </button>
 
-          <div class="orb-shell">
+          <div class="orb-shell" id="orbShell">
             <svg class="orb-ring-svg" id="orbRingSvg" viewBox="0 0 220 220">
               <circle class="orb-ring-bar" id="orbRingBar" cx="110" cy="110" r="107.5"></circle>
             </svg>
             <button class="orb-btn" id="mainOrbBtn" type="button" aria-label="开始或记录胎动">
               <span class="orb-top-text" id="orbTopText">开始计数</span>
               <span class="orb-center-slot">
-                <svg class="orb-play-icon" id="orbPlayIcon" viewBox="0 0 24 24" fill="#FFFFFF">
-                  <path d="M8 5.14v13.72a1 1 0 0 0 1.52.85l11.02-6.86a1 1 0 0 0 0-1.7L9.52 4.29A1 1 0 0 0 8 5.14z"/>
+                <svg class="orb-play-icon" id="orbPlayIcon" viewBox="0 0 28 28" fill="#FFFFFF">
+                  <path d="M8.5 6.4c0-1.5 1.65-2.42 2.93-1.64l10.1 6.1a1.9 1.9 0 0 1 0 3.28l-10.1 6.1c-1.28.78-2.93-.14-2.93-1.64V6.4z"/>
                 </svg>
                 <span class="orb-timer tabular" id="orbTimerText">60:00</span>
               </span>
@@ -1677,21 +1868,33 @@
 
           <button class="side-action" id="goHistoryBtn" type="button">
             <span class="side-circle">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="8"/>
-                <circle cx="12" cy="10" r="2.2" fill="currentColor" stroke="none"/>
-                <path d="M8.5 16.5c.8-1.6 2-2.3 3.5-2.3s2.7.7 3.5 2.3"/>
+              <!-- Solid white rounded record notebook with knocked-out timeline dots & lines -->
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+                <defs>
+                  <mask id="recMask">
+                    <rect width="24" height="24" fill="#FFF"/>
+                    <circle cx="8.6" cy="9.2" r="1.35" fill="#000"/>
+                    <rect x="11.3" y="8.3" width="4.9" height="1.8" rx="0.9" fill="#000"/>
+                    <circle cx="8.6" cy="14.5" r="1.35" fill="#000"/>
+                    <rect x="11.3" y="13.6" width="4.9" height="1.8" rx="0.9" fill="#000"/>
+                  </mask>
+                </defs>
+                <rect x="5" y="3.8" width="14" height="16.4" rx="3.2" fill="#FFFFFF" mask="url(#recMask)"/>
               </svg>
             </span>
             <span class="side-label">胎动记录</span>
           </button>
         </div>
 
-        <!-- Precisely Aligned Effective / Raw Taps Readout -->
+        <!-- Precisely Aligned Effective / Raw Taps Readout + Floating +1 Anchor -->
         <div class="count-readout tabular">
-          <span class="count-num" id="readoutEffective">0</span>
+          <span class="count-num-wrap" id="effectiveNumWrap">
+            <span class="count-num" id="readoutEffective">0</span>
+          </span>
           <span class="count-slash">/</span>
-          <span class="count-num" id="readoutRaw">0</span>
+          <span class="count-num-wrap" id="rawNumWrap">
+            <span class="count-num" id="readoutRaw">0</span>
+          </span>
           <span class="count-lbl">有效</span>
           <span></span>
           <span class="count-lbl">点击</span>
@@ -1703,10 +1906,8 @@
         </div>
       </div>
 
-      <!-- Borderless Ultra-Faint Single Line -->
-      <div class="home-whisper-dock">
-        <button class="whisper-line-btn tabular" id="homeWhisperBtn" type="button"></button>
-      </div>
+      <!-- Borderless Ultra-Faint Bottom Line (Splits with 1-step Report entry when data exists) -->
+      <div class="home-whisper-dock tabular" id="homeWhisperDock"></div>
     </section>
 
     <!-- ==================== PAGE 2: GESTATION WEEKS ==================== -->
@@ -1780,7 +1981,16 @@
               <polyline points="15 18 9 12 15 6"/>
             </svg>
           </button>
-          <button class="nav-action-btn" id="historyManualBtn" type="button">+ 补录</button>
+          <div class="nav-right-group">
+            <button class="nav-icon-btn frosted" id="historyReportIconBtn" type="button" aria-label="产检汇总图" title="产检汇总图" style="display: none;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2.5"/>
+                <circle cx="8.5" cy="8.5" r="1.4"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+            </button>
+            <button class="nav-action-btn" id="historyManualBtn" type="button">+ 补录</button>
+          </div>
         </header>
 
         <div class="hero-head" style="padding-top: 8px;">
@@ -1802,7 +2012,7 @@
             <div id="timelineContainer"></div>
           </div>
 
-          <!-- Sub-panel 2: Seamless Trend + Report Card Button -->
+          <!-- Sub-panel 2: Seamless Trend (Pure reading view, report icon is in header) -->
           <div id="htab-trends" class="sub-panel">
             <div class="trend-head">
               <h3>近 14 天 12 小时胎动</h3>
@@ -1814,20 +2024,39 @@
               <span class="legend-item"><span class="legend-dot-alert"></span>异常提醒</span>
               <span class="legend-item"><span class="legend-dash"></span>正常下限 (30次)</span>
             </div>
-            <div class="trend-action-wrap">
-              <button class="trend-report-btn" id="trendReportBtn" type="button">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                <span>产检汇总图</span>
-              </button>
-            </div>
           </div>
 
           <div id="historyDemoFoot" style="display:none; margin-top: 16px; text-align: center;">
-            <button class="whisper-line-btn" id="historyExitDemoBtn" type="button">当前为演示数据 · <span class="whisper-em">退出并清空</span></button>
+            <button class="whisper-btn" id="historyExitDemoBtn" type="button">当前为演示数据 · <span style="color:var(--coral-text);font-weight:500;">退出并清空</span></button>
           </div>
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- ==================== CUSTOM MODAL: 1-HOUR COMPLETION RECEIPT ==================== -->
+  <div class="modal-mask" id="completionModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="completionModalTitle">本次计数已完成</h3>
+        <button class="modal-close" data-close-modal="completionModal" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="receipt-hero tabular">
+        <div>
+          <span class="receipt-count" id="completionCountNum">0</span>
+          <span class="receipt-unit">次有效胎动</span>
+        </div>
+        <div class="receipt-sub">
+          <span id="completionSlotInfo">已自动保存</span>
+          <span class="status-tag tag-ok" id="completionBadge">正常</span>
+        </div>
+      </div>
+      <div class="receipt-note" id="completionNote"></div>
+      <div class="dialog-row">
+        <button class="dialog-btn subtle" id="completionGoHistoryBtn" type="button">查看记录</button>
+        <button class="dialog-btn primary" data-close-modal="completionModal" type="button">知道了</button>
+      </div>
+    </div>
   </div>
 
   <!-- ==================== CUSTOM MODAL: HOME TOOLS MENU ==================== -->
@@ -1846,7 +2075,7 @@
           </span>
           <span>
             <span class="menu-hero-title" style="display:block;">产检汇总图</span>
-            <span class="menu-hero-desc" style="display:block;">近14天记录 · 存图就诊</span>
+            <span class="menu-hero-desc" style="display:block;">近14天趋势与明细 · 存图就诊</span>
           </span>
         </span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.85;flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>
@@ -1909,7 +2138,10 @@
         <button class="modal-close" data-close-modal="alertDetailModal" type="button" aria-label="关闭">×</button>
       </div>
       <div class="alert-detail-list" id="alertDetailList"></div>
-      <p class="dialog-body" style="font-size: 12.5px; margin-bottom: 14px;">如刚结束记录存在误操作，可在「胎动记录」中点开修改或删除；若属实且复测 1 小时仍异常，请及时前往医院检查。</p>
+      <div class="reassure-box" id="alertSleepTip" style="display: none;">
+        <strong>温和提示：</strong>宝宝通常有 20–40 分钟的睡眠周期，单次偏少可能是刚好睡着了。建议进食、喝水或左侧卧休息后复测 1 小时；若复测仍少于 3 次，请及时前往医院检查。
+      </div>
+      <p class="dialog-body" style="font-size: 12px; margin-bottom: 14px;">如因误操作导致记录偏差，可在「胎动记录」中点击修改或删除。</p>
       <div class="dialog-row">
         <button class="dialog-btn subtle" id="alertGoHistoryBtn" type="button">查看记录</button>
         <button class="dialog-btn primary" data-close-modal="alertDetailModal" type="button">我知道了</button>
@@ -1948,7 +2180,7 @@
         <h3>产检汇总图</h3>
         <button class="modal-close" data-close-modal="reportModal" type="button" aria-label="关闭">×</button>
       </div>
-      <img class="report-preview-img" id="reportPreviewImg" alt="产检胎动汇总图" />
+      <img class="report-preview-img" id="reportPreviewImg" alt="产检汇总图" />
       <p class="dialog-body" style="margin-bottom: 12px; font-size: 12px;">下载或长按存至相册，产检时给医生查看。</p>
       <div class="dialog-row">
         <button class="dialog-btn subtle" data-close-modal="reportModal" type="button">关闭</button>
@@ -2080,7 +2312,6 @@
         <button class="dialog-btn subtle" data-close-modal="manualModal" type="button">取消</button>
         <button class="dialog-btn primary" id="saveManualBtn" type="button">保存</button>
       </div>
-      <!-- Ultra-weakened delete entry (only visible when editing an existing record) -->
       <div class="edit-delete-foot" id="editDeleteFoot">
         <button class="weak-danger-link" id="deleteSingleRecordBtn" type="button">删除记录</button>
       </div>
@@ -2128,6 +2359,7 @@
       saveJSON(STORAGE_SETTINGS_KEY, settings);
 
       let activeSession = loadJSON(STORAGE_ACTIVE_KEY, null);
+      let currentPageId = 'page-home';
       let timerId = null;
       let toastId = null;
       let deferredInstallPrompt = null;
@@ -2135,7 +2367,7 @@
       let wakeLockSentinel = null;
       let latestReportDataUrl = null;
       let currentHomeIssues = [];
-      let editingTarget = null; // { dateKey, slot } when editing existing record
+      let editingTarget = null;
 
       // DOM helpers
       const $ = id => document.getElementById(id);
@@ -2148,6 +2380,7 @@
         homeAlertChip: $('homeAlertChip'),
         homeAlertChipText: $('homeAlertChipText'),
 
+        orbShell: $('orbShell'),
         orbRingSvg: $('orbRingSvg'),
         orbRingBar: $('orbRingBar'),
         mainOrbBtn: $('mainOrbBtn'),
@@ -2156,10 +2389,12 @@
         orbTimerText: $('orbTimerText'),
         orbSubText: $('orbSubText'),
 
+        effectiveNumWrap: $('effectiveNumWrap'),
+        rawNumWrap: $('rawNumWrap'),
         readoutEffective: $('readoutEffective'),
         readoutRaw: $('readoutRaw'),
         endSessionLink: $('endSessionLink'),
-        homeWhisperBtn: $('homeWhisperBtn'),
+        homeWhisperDock: $('homeWhisperDock'),
 
         gestWeekSlider: $('gestWeekSlider'),
         gestDaySlider: $('gestDaySlider'),
@@ -2168,10 +2403,18 @@
         gestDueDateText: $('gestDueDateText'),
         gestDueDateInput: $('gestDueDateInput'),
 
+        historyReportIconBtn: $('historyReportIconBtn'),
         historyHeaderSub: $('historyHeaderSub'),
         timelineContainer: $('timelineContainer'),
         chartMetaText: $('chartMetaText'),
         trendChartBox: $('trendChartBox'),
+
+        completionModal: $('completionModal'),
+        completionModalTitle: $('completionModalTitle'),
+        completionCountNum: $('completionCountNum'),
+        completionSlotInfo: $('completionSlotInfo'),
+        completionBadge: $('completionBadge'),
+        completionNote: $('completionNote'),
 
         toolsModal: $('toolsModal'),
         menuPwaBtn: $('menuPwaBtn'),
@@ -2180,6 +2423,7 @@
 
         alertDetailModal: $('alertDetailModal'),
         alertDetailList: $('alertDetailList'),
+        alertSleepTip: $('alertSleepTip'),
         musicModal: $('musicModal'),
         reportModal: $('reportModal'),
         reportPreviewImg: $('reportPreviewImg'),
@@ -2205,6 +2449,29 @@
         editDeleteFoot: $('editDeleteFoot'),
         toast: $('toast')
       };
+
+      // =====================================================
+      // THEME-COLOR SYNC FOR LIGHT & DARK MODE
+      // =====================================================
+      const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+
+      function syncThemeColor() {
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (!metaTheme) return;
+        const isDark = darkMedia.matches;
+        if (currentPageId === 'page-history') {
+          metaTheme.setAttribute('content', isDark ? '#B25760' : '#FF877A');
+        } else {
+          metaTheme.setAttribute('content', isDark ? '#161415' : '#FAFAFA');
+        }
+      }
+
+      if (darkMedia.addEventListener) {
+        darkMedia.addEventListener('change', () => {
+          syncThemeColor();
+          if (currentPageId === 'page-history') renderTrendChart();
+        });
+      }
 
       // =====================================================
       // MULTI-TRACK OFFLINE SOOTHING AUDIO ENGINE (Web Audio)
@@ -2587,13 +2854,28 @@
         els.toast.textContent = msg;
         els.toast.classList.add('show');
         clearTimeout(toastId);
-        toastId = setTimeout(() => els.toast.classList.remove('show'), 2400);
+        toastId = setTimeout(() => els.toast.classList.remove('show'), 2300);
       }
 
       function vibrate(pattern) {
         if (navigator.vibrate) {
           try { navigator.vibrate(pattern); } catch (e) {}
         }
+      }
+
+      // Gentle inline micro-feedback (+1 / 已合并) instead of jarring black toasts
+      function spawnFloatFeedback(parentEl, text, isMuted = false) {
+        const el = document.createElement('span');
+        el.className = isMuted ? 'float-plus muted' : 'float-plus';
+        el.textContent = text;
+        parentEl.appendChild(el);
+        setTimeout(() => el.remove(), 880);
+      }
+
+      function flashMergeHint() {
+        els.orbSubText.classList.remove('merge-flash');
+        void els.orbSubText.offsetWidth;
+        els.orbSubText.classList.add('merge-flash');
       }
 
       // =====================================================
@@ -2658,15 +2940,17 @@
             .filter(s => dayRec && dayRec[s] && dayRec[s].count < 3)
             .map(s => `${SLOT_LABEL[s]}(${dayRec[s].count}次)`);
           issues.push({
+            type: 'low_hour',
             short: `${lows.join('、')}胎动偏少 · 查看建议`,
             title: '单小时胎动偏少',
-            desc: `${lows.join('、')}不足 3 次/小时，建议继续复测观察或咨询医生。`
+            desc: `${lows.join('、')}少于 3 次/小时，建议休息后复测 1 小时观察。`
           });
         }
 
         if (stats.total12h !== null) {
           if (stats.total12h < 30) {
             issues.push({
+              type: 'low_12h',
               short: `12小时胎动偏少 (${stats.total12h}次) · 查看建议`,
               title: '12小时胎动偏少',
               desc: `12小时总数 ${stats.total12h} 次（正常应 ≥ 30 次），提示宫内缺氧可能，请及时来院就诊。`
@@ -2677,6 +2961,7 @@
             if (ratio >= 2.0) {
               const pct = Math.round((ratio - 1) * 100);
               issues.push({
+                type: 'surge',
                 short: `胎动较平时剧增 (+${pct}%) · 查看建议`,
                 title: `胎动较平时剧增 (+${pct}%)`,
                 desc: `当日 ${stats.total12h} 次，近 ${baseline.days} 天均值约 ${baseline.value} 次（增幅 ≥ 100%），提示宫内缺氧可能，请及时来院就诊。`
@@ -2684,6 +2969,7 @@
             } else if (ratio <= 0.5) {
               const pct = Math.round((1 - ratio) * 100);
               issues.push({
+                type: 'drop',
                 short: `胎动较平时骤减 (-${pct}%) · 查看建议`,
                 title: `胎动较平时骤减 (-${pct}%)`,
                 desc: `当日 ${stats.total12h} 次，近 ${baseline.days} 天均值约 ${baseline.value} 次（降幅 ≥ 50%），提示宫内缺氧可能，请及时来院就诊。`
@@ -2737,7 +3023,7 @@
         saveJSON(STORAGE_SETTINGS_KEY, settings);
         renderHome();
         renderHistoryPage();
-        showToast('已载入 7 天演示数据，随时可清空');
+        showToast('已载入 7 天演示数据');
       }
 
       function exitDemoMode(silent = false) {
@@ -2747,10 +3033,9 @@
         saveJSON(STORAGE_SETTINGS_KEY, settings);
         renderHome();
         renderHistoryPage();
-        if (!silent) showToast('已退出演示模式并清空示例数据');
+        if (!silent) showToast('已清空演示数据');
       }
 
-      // Guard before real recording/entry while demo mode is active
       function guardDemoBeforeRealAction(proceedFn) {
         if (!settings.isDemoMode) {
           proceedFn();
@@ -2758,7 +3043,7 @@
         }
         showConfirmDialog({
           title: '开始真实记录',
-          desc: '当前展示的是演示数据。为避免混淆产检记录，需要先清空演示数据再开始真实记录吗？',
+          desc: '当前展示的是演示数据。为避免混淆产检记录，需要先清空演示数据再开始吗？',
           okText: '清空并开始',
           onOk: () => {
             exitDemoMode(true);
@@ -2796,14 +3081,34 @@
         els.alertDetailList.innerHTML = currentHomeIssues
           .map(i => `<div class="alert-detail-item"><strong>${i.title}</strong>${i.desc}</div>`)
           .join('');
+        const hasLowHour = currentHomeIssues.some(i => i.type === 'low_hour');
+        els.alertSleepTip.style.display = hasLowHour ? 'block' : 'none';
         openModal('alertDetailModal');
+      }
+
+      function openCompletionReceipt(slot, count, dateKey) {
+        const isNormal = count >= 3;
+        els.completionModalTitle.textContent = `${SLOT_LABEL[slot]}时段已完成`;
+        els.completionCountNum.textContent = count;
+        els.completionSlotInfo.textContent = `${dateKey} · 1小时已自动保存`;
+        els.completionBadge.textContent = isNormal ? '正常' : '偏少';
+        els.completionBadge.className = `status-tag ${isNormal ? 'tag-ok' : 'tag-danger'}`;
+
+        if (isNormal) {
+          els.completionNote.className = 'receipt-note';
+          els.completionNote.textContent = '本小时有效胎动 ≥ 3 次，胎动状态良好。';
+        } else {
+          els.completionNote.className = 'receipt-note warn';
+          els.completionNote.textContent = '本小时少于 3 次。宝宝通常有 20–40 分钟睡眠周期，建议进食或左侧卧休息后复测 1 小时；若复测仍偏少，请及时就医。';
+        }
+        openModal('completionModal');
       }
 
       function openEndSessionModal() {
         if (!activeSession) return;
         const elapsedMin = Math.max(1, Math.round((Date.now() - activeSession.startTs) / 60000));
         const { effectiveCount } = analyzeTaps(activeSession.taps);
-        els.endSessionSummary.textContent = `当前${SLOT_LABEL[activeSession.slot]}时段已计时 ${elapsedMin} 分钟（标准 60 分钟），有效胎动 ${effectiveCount} 次。满 1 小时会自动保存，你也可以选择提前结束：`;
+        els.endSessionSummary.textContent = `当前${SLOT_LABEL[activeSession.slot]}时段已计时 ${elapsedMin} 分钟（标准 60 分钟），有效胎动 ${effectiveCount} 次。满 1 小时会自动保存：`;
         openModal('endSessionModal');
       }
 
@@ -2845,15 +3150,15 @@
         stopLoop();
         releaseWakeLock();
         closeModal('endSessionModal');
+        renderHome();
 
         if (autoCompleted) {
           SoundEngine.playFinishChime();
           vibrate([120, 80, 120]);
-          showToast(`1小时监测完成，已自动保存${SLOT_LABEL[slot]}时段：${effectiveCount} 次`);
+          openCompletionReceipt(slot, effectiveCount, dateKey);
         } else {
-          showToast(`已保存${SLOT_LABEL[slot]}时段：${effectiveCount} 次有效胎动`);
+          showToast(`已保存${SLOT_LABEL[slot]}时段：${effectiveCount} 次`);
         }
-        renderHome();
       }
 
       function discardSession() {
@@ -2901,8 +3206,7 @@
           taps: []
         };
         saveJSON(STORAGE_ACTIVE_KEY, activeSession);
-        vibrate(22);
-        showToast(`已开始${SLOT_LABEL[slot]}时段 1 小时计时`);
+        vibrate(20);
         renderHome();
         startLoop();
         requestWakeLock();
@@ -2912,27 +3216,27 @@
         createRipple(e);
         if (checkAutoComplete()) return;
 
-        // Step 1: Start 1-hour session (check demo guard first)
         if (!activeSession) {
           guardDemoBeforeRealAction(startNewSessionNow);
           return;
         }
 
-        // Step 2: Count movement
         const now = Date.now();
         const before = analyzeTaps(activeSession.taps);
         activeSession.taps.push(now);
         const after = analyzeTaps(activeSession.taps);
         saveJSON(STORAGE_ACTIVE_KEY, activeSession);
-
-        if (after.effectiveCount > before.effectiveCount) {
-          vibrate(32);
-          showToast(`已记录第 ${after.effectiveCount} 次有效胎动`);
-        } else {
-          vibrate(14);
-          showToast('5分钟内连续胎动，已合并计为同一次');
-        }
         renderHome();
+
+        // Gentle inline micro-feedback (no black toast during counting)
+        if (after.effectiveCount > before.effectiveCount) {
+          vibrate(30);
+          spawnFloatFeedback(els.effectiveNumWrap, '+1', false);
+        } else {
+          vibrate(12);
+          spawnFloatFeedback(els.rawNumWrap, '已合并', true);
+          flashMergeHint();
+        }
       }
 
       function startLoop() {
@@ -2952,7 +3256,7 @@
       }
 
       // =====================================================
-      // REPORT CARD PNG GENERATOR
+      // REPORT CARD PNG GENERATOR (With Mini 14-Day Trend Chart)
       // =====================================================
       function generateReportCardImage() {
         const keys = Object.keys(records)
@@ -2966,14 +3270,32 @@
           return;
         }
 
+        // Gather 14-day series for mini trend chart
+        const trendDays = [];
+        const baseToday = parseLocalDate(monitoringDateKey());
+        for (let i = 13; i >= 0; i--) {
+          const d = new Date(baseToday);
+          d.setDate(baseToday.getDate() - i);
+          const dk = dateKeyOf(d);
+          const { stats, issues } = evaluateDay(dk);
+          trendDays.push({
+            label: `${d.getMonth() + 1}/${d.getDate()}`,
+            val: stats.total12h,
+            isAlert: issues.length > 0
+          });
+        }
+        const hasTrendData = trendDays.some(d => d.val !== null);
+
         const gest = getGestationInfo();
         const baseline = getAutoBaseline();
         const W = 750;
-        const rowH = 54;
-        const headerH = 205;
-        const tableHeadH = 48;
-        const footerH = 116;
-        const H = headerH + tableHeadH + keys.length * rowH + footerH;
+        const headerH = 175;
+        const chartBlockH = hasTrendData ? 236 : 0;
+        const tableTopPad = 24;
+        const tableHeadH = 46;
+        const rowH = 52;
+        const footerH = 114;
+        const H = headerH + chartBlockH + tableTopPad + tableHeadH + keys.length * rowH + footerH;
 
         const canvas = document.createElement('canvas');
         canvas.width = W;
@@ -2983,29 +3305,134 @@
         c.fillStyle = '#FFFFFF';
         c.fillRect(0, 0, W, H);
 
-        const grad = c.createLinearGradient(0, 0, W, 170);
-        grad.addColorStop(0, '#FF9A70');
+        // Top coral gradient banner
+        const grad = c.createLinearGradient(0, 0, W, 175);
+        grad.addColorStop(0, '#FF9E6E');
         grad.addColorStop(0.55, '#FF6F84');
         grad.addColorStop(1, '#FF5C94');
         c.fillStyle = grad;
-        c.fillRect(0, 0, W, 175);
+        c.fillRect(0, 0, W, headerH);
 
         c.fillStyle = '#FFFFFF';
+        c.textAlign = 'left';
         c.font = '600 34px "Songti SC", "Noto Serif SC", serif';
-        c.fillText('自我胎动监测记录表', 40, 72);
+        c.fillText('自我胎动监测记录表', 38, 70);
 
-        c.font = '400 21px -apple-system, "PingFang SC", sans-serif';
+        c.font = '400 20px -apple-system, "PingFang SC", sans-serif';
         c.fillStyle = 'rgba(255,255,255,0.92)';
-        c.fillText(`当前孕周：${gest.weeks}周+${gest.days}天   预产期：${gest.dueDate}`, 40, 114);
+        c.fillText(`孕周：${gest.weeks}周+${gest.days}天    预产期：${gest.dueDate}`, 38, 112);
         const baseTxt = baseline.value ? `近${baseline.days}天12h均值：约 ${baseline.value} 次` : '正常参考：单小时 ≥ 3 次，12小时 ≥ 30 次';
-        c.fillText(`生成日期：${dateKeyOf()}   ${baseTxt}`, 40, 148);
+        c.fillText(`生成日期：${dateKeyOf()}    ${baseTxt}`, 38, 146);
 
-        const yTable = headerH;
+        // Optional Mini 14-Day Trend Sparkline Chart
+        if (hasTrendData) {
+          const bx = 36, by = headerH + 22, bw = W - 72, bh = 198;
+          c.fillStyle = '#FCFBFB';
+          c.strokeStyle = '#EFEBED';
+          c.lineWidth = 1.2;
+          c.fillRect(bx, by, bw, bh);
+          c.strokeRect(bx, by, bw, bh);
+
+          c.fillStyle = '#5B5658';
+          c.font = '600 18px -apple-system, "PingFang SC", sans-serif';
+          c.textAlign = 'left';
+          c.fillText('近 14 天 12 小时胎动趋势', bx + 16, by + 28);
+
+          c.fillStyle = '#469070';
+          c.font = '500 15px -apple-system, "PingFang SC", sans-serif';
+          c.textAlign = 'right';
+          c.fillText('虚线为正常下限 30 次', bx + bw - 16, by + 28);
+
+          const padL = bx + 46, padR = bx + bw - 22, padT = by + 50, padB = by + bh - 32;
+          const plotW = padR - padL, plotH = padB - padT;
+          const vals = trendDays.map(d => d.val).filter(v => v !== null);
+          const yMax = Math.ceil((Math.max(60, ...vals) + 10) / 10) * 10;
+
+          const xAt = i => padL + (i / (trendDays.length - 1)) * plotW;
+          const yAt = v => padT + plotH - (v / yMax) * plotH;
+
+          // Subtle safe zone tint >= 30
+          const y30 = yAt(30);
+          c.fillStyle = 'rgba(70, 144, 112, 0.05)';
+          c.fillRect(padL, padT, plotW, Math.max(0, y30 - padT));
+
+          // Horizontal grid lines (0, 30, yMax)
+          [0, 30, yMax].forEach(t => {
+            const y = yAt(t);
+            const is30 = t === 30;
+            c.save();
+            c.beginPath();
+            if (is30) c.setLineDash([6, 5]);
+            c.strokeStyle = is30 ? '#469070' : '#ECE8EA';
+            c.lineWidth = is30 ? 1.5 : 1;
+            c.moveTo(padL, y);
+            c.lineTo(padR, y);
+            c.stroke();
+            c.restore();
+
+            c.fillStyle = is30 ? '#469070' : '#ABA5A8';
+            c.font = is30 ? '700 14px -apple-system, sans-serif' : '500 14px -apple-system, sans-serif';
+            c.textAlign = 'right';
+            c.fillText(String(t), padL - 8, y + 5);
+          });
+
+          const pts = trendDays
+            .map((d, i) => d.val !== null ? { x: xAt(i), y: yAt(d.val), val: d.val, isAlert: d.isAlert } : null)
+            .filter(Boolean);
+
+          // Connecting curve
+          if (pts.length > 1) {
+            c.beginPath();
+            pts.forEach((p, idx) => {
+              if (idx === 0) c.moveTo(p.x, p.y);
+              else c.lineTo(p.x, p.y);
+            });
+            c.strokeStyle = '#FF6F84';
+            c.lineWidth = 2.6;
+            c.lineJoin = 'round';
+            c.lineCap = 'round';
+            c.stroke();
+          }
+
+          // Data points & labels
+          pts.forEach(p => {
+            c.beginPath();
+            c.arc(p.x, p.y, 5, 0, Math.PI * 2);
+            if (p.isAlert) {
+              c.fillStyle = '#D84A5A';
+              c.fill();
+              c.strokeStyle = '#FFFFFF';
+              c.lineWidth = 2;
+              c.stroke();
+            } else {
+              c.fillStyle = '#FFFFFF';
+              c.fill();
+              c.strokeStyle = '#FF6F84';
+              c.lineWidth = 2.6;
+              c.stroke();
+            }
+            c.fillStyle = p.isAlert ? '#D84A5A' : '#E05D72';
+            c.font = '700 14px -apple-system, sans-serif';
+            c.textAlign = 'center';
+            c.fillText(String(p.val), p.x, p.y - 10);
+          });
+
+          // 5 clean X labels
+          [0, 3, 6, 9, 13].forEach(idx => {
+            c.fillStyle = '#9E989A';
+            c.font = '500 13.5px -apple-system, sans-serif';
+            c.textAlign = idx === 0 ? 'left' : (idx === 13 ? 'right' : 'center');
+            c.fillText(trendDays[idx].label, xAt(idx), padB + 22);
+          });
+        }
+
+        // Data Table
+        const yTable = headerH + chartBlockH + tableTopPad;
         c.fillStyle = '#F7F4F5';
-        c.fillRect(32, yTable, W - 64, tableHeadH);
+        c.fillRect(36, yTable, W - 72, tableHeadH);
 
         const cols = [
-          { label: '日期', x: 52, align: 'left' },
+          { label: '日期', x: 54, align: 'left' },
           { label: '早', x: 255, align: 'center' },
           { label: '中', x: 345, align: 'center' },
           { label: '晚', x: 435, align: 'center' },
@@ -3014,42 +3441,42 @@
         ];
 
         c.fillStyle = '#5B5658';
-        c.font = '600 20px -apple-system, "PingFang SC", sans-serif';
+        c.font = '600 19px -apple-system, "PingFang SC", sans-serif';
         cols.forEach(col => {
           c.textAlign = col.align;
-          c.fillText(col.label, col.x, yTable + 31);
+          c.fillText(col.label, col.x, yTable + 30);
         });
 
         keys.forEach((k, idx) => {
           const y = yTable + tableHeadH + idx * rowH;
           if (idx % 2 === 1) {
             c.fillStyle = '#FCFBFB';
-            c.fillRect(32, y, W - 64, rowH);
+            c.fillRect(36, y, W - 72, rowH);
           }
           c.strokeStyle = '#EFEBED';
           c.lineWidth = 1;
           c.beginPath();
-          c.moveTo(32, y + rowH);
-          c.lineTo(W - 32, y + rowH);
+          c.moveTo(36, y + rowH);
+          c.lineTo(W - 36, y + rowH);
           c.stroke();
 
           const rec = records[k];
           const { stats, issues } = evaluateDay(k);
           const isAlert = issues.length > 0;
 
-          c.font = '500 20px -apple-system, "PingFang SC", sans-serif';
+          c.font = '500 19px -apple-system, "PingFang SC", sans-serif';
           c.textAlign = 'left';
           c.fillStyle = '#2A2728';
-          c.fillText(k, 52, y + 34);
+          c.fillText(k, 54, y + 33);
 
           const drawSlot = (val, x) => {
             c.textAlign = 'center';
             if (val === null) {
               c.fillStyle = '#B8B3B5';
-              c.fillText('--', x, y + 34);
+              c.fillText('--', x, y + 33);
             } else {
               c.fillStyle = val < 3 ? '#D84A5A' : '#2A2728';
-              c.fillText(`${val}次`, x, y + 34);
+              c.fillText(`${val}次`, x, y + 33);
             }
           };
 
@@ -3058,33 +3485,33 @@
           drawSlot(rec.evening ? rec.evening.count : null, 435);
 
           c.textAlign = 'center';
-          c.font = '700 21px -apple-system, "PingFang SC", sans-serif';
+          c.font = '700 20px -apple-system, "PingFang SC", sans-serif';
           if (stats.total12h !== null) {
             c.fillStyle = isAlert ? '#D84A5A' : '#2A2728';
-            c.fillText(`${stats.total12h}次`, 545, y + 34);
+            c.fillText(`${stats.total12h}次`, 545, y + 33);
           } else {
             c.fillStyle = '#8F8A8C';
-            c.font = '500 19px -apple-system, "PingFang SC", sans-serif';
-            c.fillText(`约${stats.est12h}次`, 545, y + 34);
+            c.font = '500 18px -apple-system, "PingFang SC", sans-serif';
+            c.fillText(`约${stats.est12h}次`, 545, y + 33);
           }
 
           c.font = '600 18px -apple-system, "PingFang SC", sans-serif';
           if (isAlert) {
             c.fillStyle = '#D84A5A';
-            c.fillText('需关注', 660, y + 34);
+            c.fillText('需关注', 660, y + 33);
           } else if (stats.total12h !== null) {
             c.fillStyle = '#469070';
-            c.fillText('正常', 660, y + 34);
+            c.fillText('正常', 660, y + 33);
           } else {
             c.fillStyle = '#A6A1A3';
-            c.fillText(`${stats.filled}/3次`, 660, y + 34);
+            c.fillText(`${stats.filled}/3次`, 660, y + 33);
           }
         });
 
         const fy = yTable + tableHeadH + keys.length * rowH + 38;
         c.textAlign = 'left';
         c.fillStyle = '#8A8486';
-        c.font = '400 17px -apple-system, "PingFang SC", sans-serif';
+        c.font = '400 16.5px -apple-system, "PingFang SC", sans-serif';
         c.fillText('统计标准：早中晚各数1小时（5分钟内连续动算1次），三数之和 × 4 为12小时总数。', 36, fy);
         c.fillText('异常提示：单小时 < 3次、12小时 < 30次，或较平时增 ≥ 100% / 减 ≥ 50% 应及时就诊。', 36, fy + 28);
 
@@ -3148,19 +3575,52 @@
 
         downloadFile('每日数胎动提醒.ics', ics, 'text/calendar;charset=utf-8');
         closeModal('reminderModal');
-        showToast('日程已导出，打开文件即可添加到手机日历');
+        showToast('日程已导出，打开即可添加到手机日历');
       }
 
       // =====================================================
       // PAGE NAVIGATION & RENDERING
       // =====================================================
       function showPage(pageId) {
+        currentPageId = pageId;
         document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === pageId));
-        const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (metaTheme) metaTheme.setAttribute('content', pageId === 'page-history' ? '#FF877A' : '#FAFAFA');
+        syncThemeColor();
         if (pageId === 'page-gestation') syncGestationForm();
         if (pageId === 'page-history') renderHistoryPage();
         window.scrollTo({ top: 0 });
+      }
+
+      function renderHomeWhisper(stats, todayRec, currentSlot) {
+        const hasData = hasAnyRecords();
+        if (!hasData) {
+          els.homeWhisperDock.innerHTML = `<button class="whisper-btn" data-wact="load-demo" type="button">初次使用？<span style="color:var(--coral-text);font-weight:500;">载入演示数据体验</span></button>`;
+          return;
+        }
+
+        if (settings.isDemoMode) {
+          els.homeWhisperDock.innerHTML = `
+            <button class="whisper-btn" data-wact="exit-demo" type="button">演示模式 · 退出</button>
+            <span class="whisper-sep">|</span>
+            <button class="whisper-btn accent" data-wact="report" type="button">产检汇总图</button>`;
+          return;
+        }
+
+        let leftTxt = '';
+        if (stats.filled === 0) {
+          leftTxt = `今日暂未记录`;
+        } else if (stats.total12h !== null) {
+          leftTxt = `今日 3/3 · 12h ${stats.total12h}次`;
+        } else {
+          const doneParts = SLOTS
+            .filter(s => todayRec[s])
+            .map(s => `${SLOT_LABEL[s]} ${todayRec[s].count}次`);
+          leftTxt = `今日 ${stats.filled}/3 · ${doneParts.join(' ')}`;
+        }
+
+        els.homeWhisperDock.innerHTML = `
+          <button class="whisper-btn" data-wact="history" type="button">${leftTxt}</button>
+          <span class="whisper-sep">|</span>
+          <button class="whisper-btn accent" data-wact="report" type="button">产检汇总图</button>`;
       }
 
       function renderHome() {
@@ -3182,29 +3642,11 @@
           els.homeAlertDock.classList.remove('show');
         }
 
-        // Bottom borderless ultra-faint single line
-        if (settings.isDemoMode && hasAnyRecords()) {
-          els.homeWhisperBtn.dataset.action = 'exit-demo';
-          els.homeWhisperBtn.innerHTML = '当前为演示数据 · <span class="whisper-em">退出并清空</span>';
-        } else if (!hasAnyRecords()) {
-          els.homeWhisperBtn.dataset.action = 'load-demo';
-          els.homeWhisperBtn.innerHTML = '初次使用？<span class="whisper-em">载入演示数据体验</span>';
-        } else if (stats.filled === 0) {
-          els.homeWhisperBtn.dataset.action = 'history';
-          els.homeWhisperBtn.textContent = `今日暂未记录 · 当前${SLOT_LABEL[currentSlot]}时段`;
-        } else if (stats.total12h !== null) {
-          els.homeWhisperBtn.dataset.action = 'history';
-          els.homeWhisperBtn.textContent = `今日已完成 3/3 · 12小时 ${stats.total12h} 次`;
-        } else {
-          els.homeWhisperBtn.dataset.action = 'history';
-          const doneParts = SLOTS
-            .filter(s => todayRec[s])
-            .map(s => `${SLOT_LABEL[s]} ${todayRec[s].count} 次`);
-          els.homeWhisperBtn.textContent = `今日已测 ${stats.filled}/3 · ${doneParts.join(' · ')}`;
-        }
+        renderHomeWhisper(stats, todayRec, currentSlot);
 
         // Center Orb & Readout
         if (!activeSession) {
+          els.orbShell.classList.remove('breathing');
           els.orbRingSvg.classList.remove('visible');
           els.orbRingBar.style.strokeDashoffset = RING_C;
           els.orbRingBar.classList.remove('cooldown');
@@ -3232,6 +3674,7 @@
         const cooldownLeft = lastEff ? Math.max(0, MERGE_MS - (now - lastEff)) : 0;
         const inCooldown = cooldownLeft > 0;
 
+        els.orbShell.classList.add('breathing');
         els.orbRingSvg.classList.add('visible');
         els.orbRingBar.style.strokeDashoffset = RING_C * (1 - progress);
         els.orbRingBar.classList.toggle('cooldown', inCooldown);
@@ -3256,7 +3699,9 @@
         const max = Number(slider.max);
         const val = Number(slider.value);
         const pct = ((val - min) / (max - min)) * 100;
-        slider.style.background = `linear-gradient(to right, #FF7B7E 0%, #FF7B7E ${pct}%, #E6E3E4 ${pct}%, #E6E3E4 100%)`;
+        const trackBg = getComputedStyle(document.documentElement).getPropertyValue('--slider-track').trim() || '#E6E3E4';
+        const fillCol = getComputedStyle(document.documentElement).getPropertyValue('--coral').trim() || '#FF7A7E';
+        slider.style.background = `linear-gradient(to right, ${fillCol} 0%, ${fillCol} ${pct}%, ${trackBg} ${pct}%, ${trackBg} 100%)`;
       }
 
       function syncGestationForm() {
@@ -3315,6 +3760,7 @@
           SLOTS.forEach(s => { if (day && day[s]) totalSessions++; });
         });
         els.historyHeaderSub.textContent = `孕周${gest.weeks}+${gest.days}天，已成功记录${totalSessions}次`;
+        els.historyReportIconBtn.style.display = hasAnyRecords() ? 'inline-flex' : 'none';
 
         renderTimeline();
         renderTrendChart();
@@ -3366,7 +3812,6 @@
             ? `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="12" y1="6" x2="12" y2="13"/><circle cx="12" cy="17.5" r="1" fill="currentColor" stroke="none"/></svg>`
             : `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
 
-          // Render ONLY recorded slots (keep timeline sparse and clean)
           const recordedSlots = SLOTS.filter(s => rec[s]);
           const slotRowsHtml = recordedSlots.map(s => {
             const item = rec[s];
@@ -3457,7 +3902,14 @@
           return;
         }
 
-        // Responsive SVG without any min-width or scrollbar
+        const css = getComputedStyle(document.documentElement);
+        const colOk = css.getPropertyValue('--ok').trim() || '#469070';
+        const colCoral = css.getPropertyValue('--coral').trim() || '#FF6F84';
+        const colDanger = css.getPropertyValue('--danger').trim() || '#D84A5A';
+        const colBorder = css.getPropertyValue('--border').trim() || '#EFEBED';
+        const colMuted = css.getPropertyValue('--text-muted').trim() || '#A6A1A3';
+        const colSurface = css.getPropertyValue('--surface').trim() || '#FFFFFF';
+
         const W = 340, H = 166, padL = 28, padR = 12, padT = 18, padB = 24;
         const plotW = W - padL - padR;
         const plotH = H - padT - padB;
@@ -3473,33 +3925,32 @@
         const ticks = [0, 30, Math.round(yMax / 2), yMax].filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b);
 
         let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;height:auto;">`;
-        svg += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${Math.max(0, y30 - padT)}" fill="#469070" fill-opacity="0.04"/>`;
+        svg += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${Math.max(0, y30 - padT)}" fill="${colOk}" fill-opacity="0.05"/>`;
 
         ticks.forEach(t => {
           const y = yAt(t);
           const is30 = t === 30;
-          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${is30 ? '#469070' : '#EFEBED'}" stroke-width="${is30 ? 1.2 : 1}" stroke-dasharray="${is30 ? '4 4' : ''}" opacity="0.85"/>`;
-          svg += `<text x="${padL - 5}" y="${y + 3.5}" text-anchor="end" font-size="9.5" fill="${is30 ? '#469070' : '#ABA5A8'}" font-weight="${is30 ? 700 : 500}">${t}</text>`;
+          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${is30 ? colOk : colBorder}" stroke-width="${is30 ? 1.2 : 1}" stroke-dasharray="${is30 ? '4 4' : ''}" opacity="0.85"/>`;
+          svg += `<text x="${padL - 5}" y="${y + 3.5}" text-anchor="end" font-size="9.5" fill="${is30 ? colOk : colMuted}" font-weight="${is30 ? 700 : 500}">${t}</text>`;
         });
 
         if (pts.length > 1) {
-          svg += `<path d="${pathD}" fill="none" stroke="#FF6F84" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+          svg += `<path d="${pathD}" fill="none" stroke="${colCoral}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
         }
 
         pts.forEach(p => {
           if (p.isAlert) {
-            svg += `<circle cx="${p.x}" cy="${p.y}" r="4.2" fill="#D84A5A" stroke="#FFFFFF" stroke-width="1.5"/>`;
-            svg += `<text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#D84A5A">${p.val}</text>`;
+            svg += `<circle cx="${p.x}" cy="${p.y}" r="4.2" fill="${colDanger}" stroke="${colSurface}" stroke-width="1.5"/>`;
+            svg += `<text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${colDanger}">${p.val}</text>`;
           } else {
-            svg += `<circle cx="${p.x}" cy="${p.y}" r="3.8" fill="#FFFFFF" stroke="#FF6F84" stroke-width="2.2"/>`;
-            svg += `<text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FF6F84">${p.val}</text>`;
+            svg += `<circle cx="${p.x}" cy="${p.y}" r="3.8" fill="${colSurface}" stroke="${colCoral}" stroke-width="2.2"/>`;
+            svg += `<text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${colCoral}">${p.val}</text>`;
           }
         });
 
-        // 5 clean evenly spaced X-axis ticks (indices 0, 3, 6, 9, 13)
         [0, 3, 6, 9, 13].forEach(idx => {
           const anchor = idx === 0 ? 'start' : (idx === 13 ? 'end' : 'middle');
-          svg += `<text x="${xAt(idx)}" y="${H - 5}" text-anchor="${anchor}" font-size="9.5" fill="#A6A1A3">${days[idx].label}</text>`;
+          svg += `<text x="${xAt(idx)}" y="${H - 5}" text-anchor="${anchor}" font-size="9.5" fill="${colMuted}">${days[idx].label}</text>`;
         });
 
         svg += '</svg>';
@@ -3691,7 +4142,7 @@
       }
 
       function exportJSON() {
-        const payload = { version: 5, exportedAt: new Date().toISOString(), settings, records };
+        const payload = { version: 6, exportedAt: new Date().toISOString(), settings, records };
         downloadFile(`胎动备份_${dateKeyOf()}.json`, JSON.stringify(payload, null, 2), 'application/json');
         showToast('JSON 备份已下载');
       }
@@ -3758,7 +4209,7 @@
         generateReportCardImage();
       });
 
-      $('trendReportBtn').addEventListener('click', generateReportCardImage);
+      els.historyReportIconBtn.addEventListener('click', generateReportCardImage);
 
       $('menuReminderBtn').addEventListener('click', () => {
         closeModal('toolsModal');
@@ -3807,7 +4258,7 @@
       $('menuClearBtn').addEventListener('click', () => {
         closeModal('toolsModal');
         showConfirmDialog({
-          title: '清空全部记录',
+          title: '清空记录',
           desc: '确定清空所有胎动监测记录吗？清空后无法恢复，建议先备份 JSON。',
           okText: '确认清空',
           danger: true,
@@ -3832,11 +4283,15 @@
       $('earlySaveBtn').addEventListener('click', () => finalizeSession(false));
       $('discardSessionBtn').addEventListener('click', discardSession);
 
-      els.homeWhisperBtn.addEventListener('click', () => {
-        const action = els.homeWhisperBtn.dataset.action;
-        if (action === 'load-demo') loadDemoData();
-        else if (action === 'exit-demo') exitDemoMode(false);
-        else showPage('page-history');
+      // Event delegation for Home bottom whisper bar
+      els.homeWhisperDock.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-wact]');
+        if (!btn) return;
+        const act = btn.dataset.wact;
+        if (act === 'load-demo') loadDemoData();
+        else if (act === 'exit-demo') exitDemoMode(false);
+        else if (act === 'report') generateReportCardImage();
+        else if (act === 'history') showPage('page-history');
       });
 
       $('confirmCancelBtn').addEventListener('click', () => {
@@ -3856,6 +4311,11 @@
         showPage('page-history');
       });
 
+      $('completionGoHistoryBtn').addEventListener('click', () => {
+        closeModal('completionModal');
+        showPage('page-history');
+      });
+
       $('goGestationBtn').addEventListener('click', () => showPage('page-gestation'));
       $('goHistoryBtn').addEventListener('click', () => showPage('page-history'));
 
@@ -3872,8 +4332,9 @@
       });
 
       [
-        els.toolsModal, els.alertDetailModal, els.musicModal, els.reportModal,
-        els.reminderModal, els.endSessionModal, els.confirmModal, els.guideModal, els.manualModal
+        els.completionModal, els.toolsModal, els.alertDetailModal, els.musicModal,
+        els.reportModal, els.reminderModal, els.endSessionModal, els.confirmModal,
+        els.guideModal, els.manualModal
       ].forEach(mask => {
         mask.addEventListener('click', e => {
           if (e.target === mask) closeModal(mask.id);
@@ -3927,6 +4388,7 @@
 
       // Init
       els.orbRingBar.style.strokeDasharray = RING_C;
+      syncThemeColor();
       syncTrackModalUI();
       checkAutoComplete();
       renderHome();

@@ -1,4 +1,4 @@
-# 计胎动 · 极简离线 PWA (v5.2)
+# 计胎动 · 极简离线 PWA (v6)
 
 零外部依赖的孕期自我胎动监测离线 PWA，所有数据保存在本机浏览器 `localStorage`，不上传云端。
 
@@ -11,10 +11,10 @@
 ## GitHub Pages 快速部署
 
 ```bash
-cd fetal-movement-pwa-v5.2
+cd fetal-movement-pwa-v6
 git init -b main
 git add .
-git commit -m "deploy fetal movement pwa v5.2"
+git commit -m "deploy fetal movement pwa v6"
 git remote add origin https://github.com/<你的用户名>/<仓库名>.git
 git push -u origin main
 ```
