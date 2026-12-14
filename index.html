@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#FAFAFA" />
+  <meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#161415" media="(prefers-color-scheme: dark)" />
   <meta name="color-scheme" content="light dark" />
   <meta name="description" content="极简离线孕期自我胎动监测工具：早中晚自动归类、1小时倒计时、5分钟连续胎动自动合并、12小时折算与带趋势产检汇总图。" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -133,12 +134,28 @@
       font-family: var(--sans);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+      touch-action: manipulation;
     }
 
     body {
       min-height: 100dvh;
       display: flex;
       justify-content: center;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    input, select, textarea {
+      -webkit-user-select: auto;
+      user-select: auto;
+      -webkit-touch-callout: default;
     }
 
     .app-frame {
@@ -148,6 +165,7 @@
       background: var(--bg);
       position: relative;
       overflow-x: hidden;
+      overscroll-behavior-y: none;
       box-shadow: 0 0 40px rgba(0, 0, 0, 0.04);
     }
 
@@ -884,6 +902,7 @@
       opacity: 0;
       width: calc(100% + 8px);
       height: calc(100% + 12px);
+      font-size: 16px;
       cursor: pointer;
     }
 
@@ -1226,7 +1245,7 @@
     }
 
     /* ==========================================
-       CUSTOM IN-APP MODALS (Small Radius, Zero Native Dialogs)
+       CUSTOM IN-APP MODALS (Small Radius, Scroll-Locked)
        ========================================== */
     .modal-mask {
       position: fixed;
@@ -1239,6 +1258,8 @@
       justify-content: center;
       z-index: 120;
       padding: 20px;
+      overscroll-behavior: contain;
+      touch-action: none;
     }
 
     .modal-mask.open {
@@ -1256,6 +1277,9 @@
       max-width: 360px;
       max-height: 84dvh;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
       background: var(--surface);
       border-radius: var(--r-modal);
       padding: 18px 18px 16px;
@@ -1638,12 +1662,15 @@
       border-radius: var(--r-ctrl);
       margin-bottom: 12px;
       background: #FFFFFF;
+      -webkit-touch-callout: default;
+      -webkit-user-select: auto;
+      user-select: auto;
     }
 
     .reminder-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 14px;
     }
 
@@ -1651,7 +1678,7 @@
       background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: var(--r-ctrl);
-      padding: 8px;
+      padding: 8px 4px;
       text-align: center;
     }
 
@@ -1662,13 +1689,15 @@
       margin-bottom: 5px;
     }
 
+    /* 16px prevents iOS Safari forced page zoom on focus */
     .reminder-cell input[type="time"] {
       width: 100%;
       border: 1px solid var(--border);
       border-radius: var(--r-sm);
       background: var(--surface);
-      padding: 4px 2px;
-      font-size: 13px;
+      padding: 4px 1px;
+      font-size: 16px;
+      letter-spacing: -0.4px;
       text-align: center;
       font-family: inherit;
       color: var(--text);
@@ -1718,6 +1747,7 @@
       margin-bottom: 5px;
     }
 
+    /* 16px prevents iOS Safari forced page zoom on focus */
     .form-control {
       width: 100%;
       padding: 9px 11px;
@@ -1725,7 +1755,7 @@
       border: 1px solid var(--border);
       background: var(--surface-subtle);
       color: var(--text);
-      font-size: 14px;
+      font-size: 16px;
       font-family: inherit;
     }
 
@@ -1833,18 +1863,22 @@
         <div class="orb-row">
           <button class="side-action" id="goGestationBtn" type="button">
             <span class="side-circle">
-              <!-- Solid white rounded card with knocked-out slider tracks -->
+              <!-- Solid white rounded calendar with top tabs & knocked-out date dots -->
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
                 <defs>
-                  <mask id="gestMask">
+                  <mask id="calMask">
                     <rect width="24" height="24" fill="#FFF"/>
-                    <rect x="6.5" y="8.4" width="11" height="1.8" rx="0.9" fill="#000"/>
-                    <circle cx="14.2" cy="9.3" r="2.1" fill="#000"/>
-                    <rect x="6.5" y="13.8" width="11" height="1.8" rx="0.9" fill="#000"/>
-                    <circle cx="9.8" cy="14.7" r="2.1" fill="#000"/>
+                    <rect x="6.4" y="9.5" width="11.2" height="1.35" rx="0.68" fill="#000"/>
+                    <circle cx="8.2" cy="13.5" r="1.15" fill="#000"/>
+                    <circle cx="12" cy="13.5" r="1.15" fill="#000"/>
+                    <circle cx="15.8" cy="13.5" r="1.15" fill="#000"/>
+                    <circle cx="8.2" cy="16.9" r="1.15" fill="#000"/>
+                    <circle cx="12" cy="16.9" r="1.15" fill="#000"/>
                   </mask>
                 </defs>
-                <rect x="3.5" y="4.5" width="17" height="15" rx="3.4" fill="#FFFFFF" mask="url(#gestMask)"/>
+                <rect x="7.4" y="3.5" width="2" height="3.4" rx="1" fill="#FFFFFF"/>
+                <rect x="14.6" y="3.5" width="2" height="3.4" rx="1" fill="#FFFFFF"/>
+                <rect x="4" y="5.6" width="16" height="14.4" rx="3.2" fill="#FFFFFF" mask="url(#calMask)"/>
               </svg>
             </span>
             <span class="side-label">修改孕周</span>
@@ -2012,7 +2046,7 @@
             <div id="timelineContainer"></div>
           </div>
 
-          <!-- Sub-panel 2: Seamless Trend (Pure reading view, report icon is in header) -->
+          <!-- Sub-panel 2: Seamless Trend -->
           <div id="htab-trends" class="sub-panel">
             <div class="trend-head">
               <h3>近 14 天 12 小时胎动</h3>
@@ -2181,10 +2215,10 @@
         <button class="modal-close" data-close-modal="reportModal" type="button" aria-label="关闭">×</button>
       </div>
       <img class="report-preview-img" id="reportPreviewImg" alt="产检汇总图" />
-      <p class="dialog-body" style="margin-bottom: 12px; font-size: 12px;">下载或长按存至相册，产检时给医生查看。</p>
+      <p class="dialog-body" style="margin-bottom: 12px; font-size: 12px;">点击下方保存/分享，或长按图片存至相册给医生查看。</p>
       <div class="dialog-row">
         <button class="dialog-btn subtle" data-close-modal="reportModal" type="button">关闭</button>
-        <button class="dialog-btn primary" id="downloadReportBtn" type="button">下载图片</button>
+        <button class="dialog-btn primary" id="downloadReportBtn" type="button">保存 / 分享</button>
       </div>
     </div>
   </div>
@@ -2302,7 +2336,7 @@
       </div>
       <div class="form-field">
         <label for="manualCount">有效胎动次数（次 / 小时）</label>
-        <input class="form-control tabular" type="number" min="0" max="120" value="4" id="manualCount" />
+        <input class="form-control tabular" type="number" inputmode="numeric" min="0" max="120" value="4" id="manualCount" />
       </div>
       <div class="form-field">
         <label for="manualNote">备注（可选）</label>
@@ -2341,6 +2375,7 @@
         rain: '窗外细雨',
         ocean: '轻柔海浪'
       };
+      const isMobileUA = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
       // Persisted state
       let records = loadJSON(STORAGE_RECORDS_KEY, {});
@@ -2360,12 +2395,18 @@
 
       let activeSession = loadJSON(STORAGE_ACTIVE_KEY, null);
       let currentPageId = 'page-home';
+      let currentModalId = null;
+      let historyEnabled = false;
+      let hasBackGuard = false;
+      let lastExitAttemptTs = 0;
+
       let timerId = null;
       let toastId = null;
       let deferredInstallPrompt = null;
       let confirmHandler = null;
       let wakeLockSentinel = null;
       let latestReportDataUrl = null;
+      let latestReportBlob = null;
       let currentHomeIssues = [];
       let editingTarget = null;
 
@@ -2427,6 +2468,7 @@
         musicModal: $('musicModal'),
         reportModal: $('reportModal'),
         reportPreviewImg: $('reportPreviewImg'),
+        downloadReportBtn: $('downloadReportBtn'),
         reminderModal: $('reminderModal'),
         remMorning: $('remMorning'),
         remNoon: $('remNoon'),
@@ -2451,19 +2493,16 @@
       };
 
       // =====================================================
-      // THEME-COLOR SYNC FOR LIGHT & DARK MODE
+      // THEME-COLOR SYNC FOR LIGHT & DARK MODE (ZERO FLASH)
       // =====================================================
       const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
 
       function syncThemeColor() {
-        const metaTheme = document.querySelector('meta[name="theme-color"]');
-        if (!metaTheme) return;
-        const isDark = darkMedia.matches;
-        if (currentPageId === 'page-history') {
-          metaTheme.setAttribute('content', isDark ? '#B25760' : '#FF877A');
-        } else {
-          metaTheme.setAttribute('content', isDark ? '#161415' : '#FAFAFA');
-        }
+        const lightMeta = document.querySelector('meta[name="theme-color"][media*="light"]');
+        const darkMeta = document.querySelector('meta[name="theme-color"][media*="dark"]');
+        const isHist = currentPageId === 'page-history';
+        if (lightMeta) lightMeta.setAttribute('content', isHist ? '#FF877A' : '#FAFAFA');
+        if (darkMeta) darkMeta.setAttribute('content', isHist ? '#B25760' : '#161415');
       }
 
       if (darkMedia.addEventListener) {
@@ -2474,7 +2513,225 @@
       }
 
       // =====================================================
-      // MULTI-TRACK OFFLINE SOOTHING AUDIO ENGINE (Web Audio)
+      // PERSISTENT STORAGE REQUEST (Protect local records)
+      // =====================================================
+      function requestPersistentStorage() {
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persisted().then(persisted => {
+            if (!persisted) navigator.storage.persist().catch(() => {});
+          }).catch(() => {});
+        }
+      }
+
+      // =====================================================
+      // PHONE BACK NAVIGATION (History API + Guard + iOS Edge Swipe)
+      // =====================================================
+      function safePushState(state) {
+        if (!historyEnabled) return;
+        try { history.pushState(state, ''); } catch (e) {}
+      }
+
+      function safeReplaceState(state) {
+        if (!historyEnabled) return;
+        try { history.replaceState(state, ''); } catch (e) {}
+      }
+
+      function initHistoryStack() {
+        try {
+          history.replaceState({ app: 'fetal', page: 'page-home', modal: null, guard: false }, '');
+          historyEnabled = true;
+        } catch (e) {
+          historyEnabled = false;
+        }
+      }
+
+      function syncBackGuard() {
+        if (!historyEnabled) return;
+        if (activeSession && !hasBackGuard && currentPageId === 'page-home' && !currentModalId) {
+          const st = history.state;
+          if (st && st.app === 'fetal' && st.modal) {
+            safeReplaceState({ app: 'fetal', page: 'page-home', modal: null, guard: true });
+          } else {
+            safePushState({ app: 'fetal', page: 'page-home', modal: null, guard: true });
+          }
+          hasBackGuard = true;
+        } else if (!activeSession && hasBackGuard && currentPageId === 'page-home' && !currentModalId) {
+          hasBackGuard = false;
+          if (history.state && history.state.app === 'fetal' && history.state.guard) {
+            history.back();
+          }
+        }
+      }
+
+      function hideModalDOM(id) {
+        const el = $(id);
+        if (!el) return;
+        el.classList.remove('open');
+        el.setAttribute('aria-hidden', 'true');
+        if (currentModalId === id) currentModalId = null;
+        if (!currentModalId) document.body.classList.remove('modal-open');
+      }
+
+      function showModalDOM(id) {
+        if (currentModalId && currentModalId !== id) {
+          hideModalDOM(currentModalId);
+        }
+        const el = $(id);
+        if (!el) return;
+        el.classList.add('open');
+        el.setAttribute('aria-hidden', 'false');
+        currentModalId = id;
+        document.body.classList.add('modal-open');
+      }
+
+      function applyPageDOM(pageId) {
+        currentPageId = pageId;
+        document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === pageId));
+        syncThemeColor();
+        if (pageId === 'page-gestation') syncGestationForm();
+        if (pageId === 'page-history') renderHistoryPage();
+        window.scrollTo({ top: 0 });
+      }
+
+      function openModal(id) {
+        const wasModalOpen = Boolean(currentModalId);
+        showModalDOM(id);
+        if (!historyEnabled) return;
+
+        const st = history.state;
+        const replacingGuard = Boolean(!activeSession && hasBackGuard && st && st.guard);
+        if (wasModalOpen || (st && st.app === 'fetal' && st.modal) || replacingGuard) {
+          if (replacingGuard) hasBackGuard = false;
+          safeReplaceState({ app: 'fetal', page: currentPageId, modal: id, guard: false });
+        } else {
+          safePushState({ app: 'fetal', page: currentPageId, modal: id, guard: false });
+        }
+      }
+
+      function closeModal(id, opts = {}) {
+        const { fromPopstate = false, keepHistory = false } = opts;
+        hideModalDOM(id);
+        if (!fromPopstate && !keepHistory && historyEnabled) {
+          const st = history.state;
+          if (st && st.app === 'fetal' && st.modal === id) {
+            history.back();
+          }
+        }
+      }
+
+      function navigateToPage(pageId) {
+        if (pageId === currentPageId && !currentModalId) return;
+        if (pageId === 'page-home') {
+          navigateBackToHome();
+          return;
+        }
+        const hadModal = Boolean(currentModalId);
+        if (currentModalId) hideModalDOM(currentModalId);
+        applyPageDOM(pageId);
+
+        if (!historyEnabled) return;
+        const st = history.state;
+        if (hadModal || (st && st.app === 'fetal' && (st.modal || st.page === pageId))) {
+          safeReplaceState({ app: 'fetal', page: pageId, modal: null, guard: false });
+        } else {
+          safePushState({ app: 'fetal', page: pageId, modal: null, guard: false });
+        }
+      }
+
+      function navigateBackToHome() {
+        if (currentModalId) hideModalDOM(currentModalId);
+        if (currentPageId === 'page-home') return;
+        if (historyEnabled && history.state && history.state.app === 'fetal' && history.state.page !== 'page-home') {
+          history.back();
+        } else {
+          applyPageDOM('page-home');
+        }
+      }
+
+      window.addEventListener('popstate', (e) => {
+        if (!historyEnabled) return;
+        const st = e.state;
+        if (!st || st.app !== 'fetal') return;
+
+        // Auto-skip stale counting guard after session already ended
+        if (st.guard && !activeSession) {
+          hasBackGuard = false;
+          if (currentModalId) hideModalDOM(currentModalId);
+          if (currentPageId !== 'page-home') applyPageDOM('page-home');
+          history.back();
+          return;
+        }
+
+        // Guard against accidental exit while actively counting on home
+        if (!st.guard && !st.modal && st.page === 'page-home' && currentPageId === 'page-home' && !currentModalId && activeSession && hasBackGuard) {
+          const now = Date.now();
+          if (now - lastExitAttemptTs > 2500) {
+            lastExitAttemptTs = now;
+            showToast('正在计数，再返回一次退出');
+            safePushState({ app: 'fetal', page: 'page-home', modal: null, guard: true });
+            return;
+          }
+          hasBackGuard = false;
+          history.back();
+          return;
+        }
+
+        // Sync modals
+        if (st.modal) {
+          if (currentModalId !== st.modal) showModalDOM(st.modal);
+        } else if (currentModalId) {
+          hideModalDOM(currentModalId);
+        }
+
+        // Sync page
+        const targetPage = st.page || 'page-home';
+        if (currentPageId !== targetPage) {
+          applyPageDOM(targetPage);
+        }
+
+        if (targetPage === 'page-home' && !st.modal) {
+          hasBackGuard = Boolean(st.guard);
+          if (activeSession && !hasBackGuard) syncBackGuard();
+        }
+      });
+
+      // Left-edge right-swipe back gesture (fills the gap in iOS standalone PWA)
+      let swipeStartX = 0;
+      let swipeStartY = 0;
+      let swipeTracking = false;
+
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) { swipeTracking = false; return; }
+        const t = e.touches[0];
+        const tag = e.target && e.target.tagName;
+        if (t.clientX <= 26 && tag !== 'INPUT' && tag !== 'SELECT' && tag !== 'TEXTAREA' && (currentModalId || currentPageId !== 'page-home')) {
+          swipeStartX = t.clientX;
+          swipeStartY = t.clientY;
+          swipeTracking = true;
+        } else {
+          swipeTracking = false;
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchcancel', () => {
+        swipeTracking = false;
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (!swipeTracking) return;
+        swipeTracking = false;
+        const t = e.changedTouches && e.changedTouches[0];
+        if (!t) return;
+        const dx = t.clientX - swipeStartX;
+        const dy = Math.abs(t.clientY - swipeStartY);
+        if (dx > 64 && dx > dy * 1.5) {
+          if (currentModalId) closeModal(currentModalId);
+          else if (currentPageId !== 'page-home') navigateBackToHome();
+        }
+      }, { passive: true });
+
+      // =====================================================
+      // MULTI-TRACK OFFLINE SOOTHING AUDIO ENGINE (iOS interrupted-safe)
       // =====================================================
       const SoundEngine = (function () {
         let ctx = null;
@@ -2534,10 +2791,16 @@
             masterGain.connect(ctx.destination);
             bus = masterFilter;
           }
-          if (ctx.state === 'suspended') {
+          if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
             ctx.resume().catch(() => {});
           }
           return true;
+        }
+
+        function resumeIfNeeded() {
+          if (playing && ctx && (ctx.state === 'suspended' || ctx.state === 'interrupted')) {
+            ctx.resume().catch(() => {});
+          }
         }
 
         function createPinkNoiseBuffer(seconds = 4) {
@@ -2622,6 +2885,7 @@
           if (track === 'lullaby') {
             const tick = () => {
               if (!playing || !ctx) return;
+              if (ctx.state !== 'running') return;
               const now = ctx.currentTime + 0.04;
               const idx = stepIdx % melody.length;
               if (chords[idx]) playPadChord(chords[idx], now);
@@ -2712,6 +2976,7 @@
           if (!TRACK_NAMES[track]) return;
           currentTrack = track;
           if (playing) {
+            resumeIfNeeded();
             startTrackSources(currentTrack);
           }
         }
@@ -2737,6 +3002,7 @@
         return {
           toggle,
           setTrack,
+          resumeIfNeeded,
           isPlaying: () => playing,
           getTrack: () => currentTrack,
           playFinishChime
@@ -2817,7 +3083,6 @@
         return { weeks: Math.floor(totalDays / 7), days: totalDays % 7, dueDate: dueDateStr };
       }
 
-      // Auto slot detection: 05:00 -> 早, 12:00 -> 中, 18:00 -> 晚
       function guessSlot(dateObj = new Date()) {
         const h = dateObj.getHours();
         if (h >= 5 && h < 12) return 'morning';
@@ -2825,7 +3090,6 @@
         return 'evening';
       }
 
-      // Monitoring day rolls over at 05:00 so 00:00-04:59 counts as previous day's 晚
       function monitoringDateKey(dateObj = new Date()) {
         return dateKeyOf(new Date(dateObj.getTime() - 5 * 3600000));
       }
@@ -2863,7 +3127,6 @@
         }
       }
 
-      // Gentle inline micro-feedback (+1 / 已合并) instead of jarring black toasts
       function spawnFloatFeedback(parentEl, text, isMuted = false) {
         const el = document.createElement('span');
         el.className = isMuted ? 'float-plus muted' : 'float-plus';
@@ -2876,6 +3139,40 @@
         els.orbSubText.classList.remove('merge-flash');
         void els.orbSubText.offsetWidth;
         els.orbSubText.classList.add('merge-flash');
+      }
+
+      function dataURLToBlob(dataUrl) {
+        const parts = dataUrl.split(',');
+        const mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/png';
+        const bin = atob(parts[1]);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return new Blob([arr], { type: mime });
+      }
+
+      // Native Web Share API on mobile (fixes iOS standalone PWA saving/calendar/sharing), download fallback elsewhere
+      async function shareOrDownloadFile({ filename, blob, title, fallbackToast }) {
+        if (isMobileUA && navigator.share && navigator.canShare) {
+          try {
+            const file = new File([blob], filename, { type: blob.type || 'application/octet-stream' });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: title || filename });
+              return true;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return false;
+          }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1200);
+        if (fallbackToast) showToast(fallbackToast);
+        return true;
       }
 
       // =====================================================
@@ -3053,20 +3350,8 @@
       }
 
       // =====================================================
-      // CUSTOM MODALS
+      // DIALOG HELPERS
       // =====================================================
-      function openModal(id) {
-        const el = $(id);
-        el.classList.add('open');
-        el.setAttribute('aria-hidden', 'false');
-      }
-
-      function closeModal(id) {
-        const el = $(id);
-        el.classList.remove('open');
-        el.setAttribute('aria-hidden', 'true');
-      }
-
       function showConfirmDialog({ title, desc, okText = '确定', danger = false, onOk }) {
         els.confirmModalTitle.textContent = title;
         els.confirmModalDesc.textContent = desc;
@@ -3149,7 +3434,6 @@
         saveJSON(STORAGE_ACTIVE_KEY, null);
         stopLoop();
         releaseWakeLock();
-        closeModal('endSessionModal');
         renderHome();
 
         if (autoCompleted) {
@@ -3157,6 +3441,7 @@
           vibrate([120, 80, 120]);
           openCompletionReceipt(slot, effectiveCount, dateKey);
         } else {
+          closeModal('endSessionModal');
           showToast(`已保存${SLOT_LABEL[slot]}时段：${effectiveCount} 次`);
         }
       }
@@ -3208,6 +3493,7 @@
         saveJSON(STORAGE_ACTIVE_KEY, activeSession);
         vibrate(20);
         renderHome();
+        syncBackGuard();
         startLoop();
         requestWakeLock();
       }
@@ -3228,7 +3514,6 @@
         saveJSON(STORAGE_ACTIVE_KEY, activeSession);
         renderHome();
 
-        // Gentle inline micro-feedback (no black toast during counting)
         if (after.effectiveCount > before.effectiveCount) {
           vibrate(30);
           spawnFloatFeedback(els.effectiveNumWrap, '+1', false);
@@ -3270,7 +3555,6 @@
           return;
         }
 
-        // Gather 14-day series for mini trend chart
         const trendDays = [];
         const baseToday = parseLocalDate(monitoringDateKey());
         for (let i = 13; i >= 0; i--) {
@@ -3305,7 +3589,6 @@
         c.fillStyle = '#FFFFFF';
         c.fillRect(0, 0, W, H);
 
-        // Top coral gradient banner
         const grad = c.createLinearGradient(0, 0, W, 175);
         grad.addColorStop(0, '#FF9E6E');
         grad.addColorStop(0.55, '#FF6F84');
@@ -3324,7 +3607,6 @@
         const baseTxt = baseline.value ? `近${baseline.days}天12h均值：约 ${baseline.value} 次` : '正常参考：单小时 ≥ 3 次，12小时 ≥ 30 次';
         c.fillText(`生成日期：${dateKeyOf()}    ${baseTxt}`, 38, 146);
 
-        // Optional Mini 14-Day Trend Sparkline Chart
         if (hasTrendData) {
           const bx = 36, by = headerH + 22, bw = W - 72, bh = 198;
           c.fillStyle = '#FCFBFB';
@@ -3351,12 +3633,10 @@
           const xAt = i => padL + (i / (trendDays.length - 1)) * plotW;
           const yAt = v => padT + plotH - (v / yMax) * plotH;
 
-          // Subtle safe zone tint >= 30
           const y30 = yAt(30);
           c.fillStyle = 'rgba(70, 144, 112, 0.05)';
           c.fillRect(padL, padT, plotW, Math.max(0, y30 - padT));
 
-          // Horizontal grid lines (0, 30, yMax)
           [0, 30, yMax].forEach(t => {
             const y = yAt(t);
             const is30 = t === 30;
@@ -3380,7 +3660,6 @@
             .map((d, i) => d.val !== null ? { x: xAt(i), y: yAt(d.val), val: d.val, isAlert: d.isAlert } : null)
             .filter(Boolean);
 
-          // Connecting curve
           if (pts.length > 1) {
             c.beginPath();
             pts.forEach((p, idx) => {
@@ -3394,7 +3673,6 @@
             c.stroke();
           }
 
-          // Data points & labels
           pts.forEach(p => {
             c.beginPath();
             c.arc(p.x, p.y, 5, 0, Math.PI * 2);
@@ -3417,7 +3695,6 @@
             c.fillText(String(p.val), p.x, p.y - 10);
           });
 
-          // 5 clean X labels
           [0, 3, 6, 9, 13].forEach(idx => {
             c.fillStyle = '#9E989A';
             c.font = '500 13.5px -apple-system, sans-serif';
@@ -3426,7 +3703,6 @@
           });
         }
 
-        // Data Table
         const yTable = headerH + chartBlockH + tableTopPad;
         c.fillStyle = '#F7F4F5';
         c.fillRect(36, yTable, W - 72, tableHeadH);
@@ -3516,7 +3792,9 @@
         c.fillText('异常提示：单小时 < 3次、12小时 < 30次，或较平时增 ≥ 100% / 减 ≥ 50% 应及时就诊。', 36, fy + 28);
 
         latestReportDataUrl = canvas.toDataURL('image/png');
+        latestReportBlob = dataURLToBlob(latestReportDataUrl);
         els.reportPreviewImg.src = latestReportDataUrl;
+        els.downloadReportBtn.textContent = (isMobileUA && navigator.share && navigator.canShare) ? '保存 / 分享' : '下载图片';
         openModal('reportModal');
       }
 
@@ -3573,23 +3851,19 @@
           'END:VCALENDAR'
         ].join('\r\n');
 
-        downloadFile('每日数胎动提醒.ics', ics, 'text/calendar;charset=utf-8');
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
         closeModal('reminderModal');
-        showToast('日程已导出，打开即可添加到手机日历');
+        shareOrDownloadFile({
+          filename: '每日数胎动提醒.ics',
+          blob,
+          title: '每日数胎动提醒',
+          fallbackToast: '日程已导出，打开即可添加到手机日历'
+        });
       }
 
       // =====================================================
-      // PAGE NAVIGATION & RENDERING
+      // PAGE RENDERING
       // =====================================================
-      function showPage(pageId) {
-        currentPageId = pageId;
-        document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === pageId));
-        syncThemeColor();
-        if (pageId === 'page-gestation') syncGestationForm();
-        if (pageId === 'page-history') renderHistoryPage();
-        window.scrollTo({ top: 0 });
-      }
-
       function renderHomeWhisper(stats, todayRec, currentSlot) {
         const hasData = hasAnyRecords();
         if (!hasData) {
@@ -3644,7 +3918,6 @@
 
         renderHomeWhisper(stats, todayRec, currentSlot);
 
-        // Center Orb & Readout
         if (!activeSession) {
           els.orbShell.classList.remove('breathing');
           els.orbRingSvg.classList.remove('visible');
@@ -3747,7 +4020,7 @@
         settings.dueDate = due;
         saveJSON(STORAGE_SETTINGS_KEY, settings);
         renderHome();
-        showPage('page-home');
+        navigateBackToHome();
         const g = getGestationInfo();
         showToast(`已更新为孕${g.weeks}+${g.days}天`);
       }
@@ -4021,7 +4294,7 @@
       function requestDeleteEditingRecord() {
         if (!editingTarget) return;
         const { dateKey, slot } = editingTarget;
-        closeModal('manualModal');
+        // Directly transition modal (replaces manualModal in history stack)
         showConfirmDialog({
           title: '删除记录',
           desc: `确定删除 ${dateKey} ${SLOT_LABEL[slot]}时段的胎动记录吗？删除后无法恢复。`,
@@ -4108,18 +4381,6 @@
       // =====================================================
       // DATA EXPORT / IMPORT
       // =====================================================
-      function downloadFile(filename, content, mime) {
-        const blob = new Blob([content], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-      }
-
       function exportCSV() {
         const keys = Object.keys(records).sort();
         if (!keys.length) { showToast('暂无可导出记录'); return; }
@@ -4137,14 +4398,24 @@
           ]);
         });
         const csv = '\uFEFF' + rows.map(row => row.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
-        downloadFile(`胎动记录_${dateKeyOf()}.csv`, csv, 'text/csv;charset=utf-8');
-        showToast('CSV 表格已导出');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        shareOrDownloadFile({
+          filename: `胎动记录_${dateKeyOf()}.csv`,
+          blob,
+          title: '胎动记录表格',
+          fallbackToast: 'CSV 表格已导出'
+        });
       }
 
       function exportJSON() {
         const payload = { version: 6, exportedAt: new Date().toISOString(), settings, records };
-        downloadFile(`胎动备份_${dateKeyOf()}.json`, JSON.stringify(payload, null, 2), 'application/json');
-        showToast('JSON 备份已下载');
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        shareOrDownloadFile({
+          filename: `胎动备份_${dateKeyOf()}.json`,
+          blob,
+          title: '胎动数据备份',
+          fallbackToast: 'JSON 备份已下载'
+        });
       }
 
       function importJSON(e) {
@@ -4205,17 +4476,21 @@
       });
 
       $('menuReportBtn').addEventListener('click', () => {
-        closeModal('toolsModal');
+        if (!hasAnyRecords()) {
+          showToast('暂无记录，请先记录胎动');
+          return;
+        }
+        // Directly replaces toolsModal in history stack
         generateReportCardImage();
       });
 
       els.historyReportIconBtn.addEventListener('click', generateReportCardImage);
 
       $('menuReminderBtn').addEventListener('click', () => {
-        closeModal('toolsModal');
         els.remMorning.value = settings.reminders.morning || '08:30';
         els.remNoon.value = settings.reminders.noon || '13:00';
         els.remEvening.value = settings.reminders.evening || '20:00';
+        // Directly replaces toolsModal in history stack
         openModal('reminderModal');
       });
 
@@ -4237,8 +4512,8 @@
       $('importFileInput').addEventListener('change', importJSON);
 
       els.menuPwaBtn.addEventListener('click', async () => {
-        closeModal('toolsModal');
         if (deferredInstallPrompt) {
+          closeModal('toolsModal');
           deferredInstallPrompt.prompt();
           const choice = await deferredInstallPrompt.userChoice;
           if (choice.outcome === 'accepted') {
@@ -4246,6 +4521,7 @@
             updatePwaMenuOption();
           }
         } else if (isIOS()) {
+          // Directly replaces toolsModal in history stack
           showConfirmDialog({
             title: '添加到主屏幕',
             desc: '请在 Safari 底部点击「分享」按钮，然后选择「添加到主屏幕」，即可像原生 App 一样离线全屏使用。',
@@ -4256,7 +4532,7 @@
       });
 
       $('menuClearBtn').addEventListener('click', () => {
-        closeModal('toolsModal');
+        // Directly replaces toolsModal in history stack
         showConfirmDialog({
           title: '清空记录',
           desc: '确定清空所有胎动监测记录吗？清空后无法恢复，建议先备份 JSON。',
@@ -4283,7 +4559,6 @@
       $('earlySaveBtn').addEventListener('click', () => finalizeSession(false));
       $('discardSessionBtn').addEventListener('click', discardSession);
 
-      // Event delegation for Home bottom whisper bar
       els.homeWhisperDock.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-wact]');
         if (!btn) return;
@@ -4291,36 +4566,35 @@
         if (act === 'load-demo') loadDemoData();
         else if (act === 'exit-demo') exitDemoMode(false);
         else if (act === 'report') generateReportCardImage();
-        else if (act === 'history') showPage('page-history');
+        else if (act === 'history') navigateToPage('page-history');
       });
 
       $('confirmCancelBtn').addEventListener('click', () => {
         confirmHandler = null;
         closeModal('confirmModal');
       });
+
       els.confirmOkBtn.addEventListener('click', () => {
         const fn = confirmHandler;
         confirmHandler = null;
-        closeModal('confirmModal');
+        // Close DOM first without popping history so fn() can safely replaceState if opening a modal/guard
+        closeModal('confirmModal', { keepHistory: true });
         if (fn) fn();
+        // Only pop history if fn() did not replace the confirmModal state
+        if (historyEnabled && history.state && history.state.app === 'fetal' && history.state.modal === 'confirmModal') {
+          history.back();
+        }
       });
 
       els.homeAlertChip.addEventListener('click', openAlertDetailModal);
-      $('alertGoHistoryBtn').addEventListener('click', () => {
-        closeModal('alertDetailModal');
-        showPage('page-history');
-      });
+      $('alertGoHistoryBtn').addEventListener('click', () => navigateToPage('page-history'));
+      $('completionGoHistoryBtn').addEventListener('click', () => navigateToPage('page-history'));
 
-      $('completionGoHistoryBtn').addEventListener('click', () => {
-        closeModal('completionModal');
-        showPage('page-history');
-      });
-
-      $('goGestationBtn').addEventListener('click', () => showPage('page-gestation'));
-      $('goHistoryBtn').addEventListener('click', () => showPage('page-history'));
+      $('goGestationBtn').addEventListener('click', () => navigateToPage('page-gestation'));
+      $('goHistoryBtn').addEventListener('click', () => navigateToPage('page-history'));
 
       document.querySelectorAll('[data-back-home]').forEach(btn => {
-        btn.addEventListener('click', () => showPage('page-home'));
+        btn.addEventListener('click', navigateBackToHome);
       });
 
       document.querySelectorAll('[data-open-modal]').forEach(btn => {
@@ -4365,36 +4639,49 @@
         });
       });
 
-      $('downloadReportBtn').addEventListener('click', () => {
+      els.downloadReportBtn.addEventListener('click', () => {
         if (!latestReportDataUrl) return;
-        const a = document.createElement('a');
-        a.href = latestReportDataUrl;
-        a.download = `产检胎动汇总_${dateKeyOf()}.png`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        showToast('汇总图已保存');
+        const blob = latestReportBlob || dataURLToBlob(latestReportDataUrl);
+        shareOrDownloadFile({
+          filename: `产检胎动汇总_${dateKeyOf()}.png`,
+          blob,
+          title: '产检胎动汇总图',
+          fallbackToast: '汇总图已保存'
+        });
       });
 
       $('exportIcsBtn').addEventListener('click', exportReminderICS);
 
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
+          SoundEngine.resumeIfNeeded();
           checkAutoComplete();
           renderHome();
           if (activeSession) requestWakeLock();
         }
       });
 
+      window.addEventListener('focus', () => {
+        SoundEngine.resumeIfNeeded();
+      });
+
+      // Silent audio unlock on next touch after iOS interruption
+      document.addEventListener('touchstart', () => {
+        SoundEngine.resumeIfNeeded();
+      }, { passive: true });
+
       // Init
       els.orbRingBar.style.strokeDasharray = RING_C;
+      initHistoryStack();
       syncThemeColor();
       syncTrackModalUI();
+      requestPersistentStorage();
       checkAutoComplete();
       renderHome();
       updatePwaMenuOption();
       registerServiceWorker();
       if (activeSession) {
+        syncBackGuard();
         startLoop();
         requestWakeLock();
       }

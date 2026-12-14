@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fetal-tracker-pwa-v6.0.0';
+const CACHE_NAME = 'fetal-tracker-pwa-v6.2.0';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
