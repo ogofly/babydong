@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#FAFAFA" />
-  <meta name="description" content="离线可用的孕期自我胎动监测工具：早中晚1小时计时、5分钟连续胎动自动合并、12小时折算、异常波动提醒与产检报告导出。" />
+  <meta name="description" content="极简离线孕期自我胎动监测工具：早中晚自动归类、1小时倒计时、5分钟连续胎动自动合并、12小时折算与产检汇总图。" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -12,32 +12,33 @@
   <title>胎动计数 · 自我胎动监测</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FF986D'/%3E%3Cstop offset='100%25' stop-color='%23FF588A'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 46s-14-8.8-14-19C18 21.3 22.3 17 27.4 17c2.9 0 4.6 1.6 4.6 1.6S33.7 17 36.6 17C41.7 17 46 21.3 46 27c0 10.2-14 19-14 19z' fill='%23FFF'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='1' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23FF9E6C'/%3E%3Cstop offset='100%25' stop-color='%23FF5C94'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 46s-14-8.8-14-19C18 21.3 22.3 17 27.4 17c2.9 0 4.6 1.6 4.6 1.6S33.7 17 36.6 17C41.7 17 46 21.3 46 27c0 10.2-14 19-14 19z' fill='%23FFF'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #FAFAFA;
       --surface: #FFFFFF;
-      --surface-soft: #F5F2F3;
-      --text: #222222;
-      --text-secondary: #6E6A6B;
-      --text-muted: #A6A1A3;
-      --border: #EFEBED;
+      --surface-soft: #F6F4F5;
+      --text: #222021;
+      --text-secondary: #746F71;
+      --text-muted: #ABA5A8;
+      --border: #F0ECEE;
 
-      --coral: #FF7B73;
-      --pink: #FF5B8A;
-      --grad-main: linear-gradient(138deg, #FF986D 0%, #FF6F7D 52%, #FF588A 100%);
-      --grad-soft: linear-gradient(138deg, #FF9F76 0%, #FF6C82 100%);
-      --grad-cooldown: linear-gradient(138deg, #FFB56B 0%, #F48E5B 100%);
-      --coral-soft: #FFF2F1;
+      /* Luminous apricot-coral to translucent peach-pink calibrated to reference */
+      --coral: #FF7A7E;
+      --grad-orb: linear-gradient(218deg, #FF9E6E 0%, #FF7484 52%, #FF5D96 100%);
+      --grad-side: linear-gradient(215deg, #FF9970 0%, #FF6C8A 100%);
+      --grad-cooldown: linear-gradient(215deg, #FFB870 0%, #F48F64 100%);
+      --grad-header: linear-gradient(160deg, #FF9377 0%, #FF6F84 62%, #FF5E90 100%);
+      --coral-soft: #FFF3F4;
 
       --ok: #469070;
       --ok-soft: #EEF7F2;
       --warn: #D0822E;
       --warn-soft: #FFF5E9;
-      --danger: #D64755;
-      --danger-soft: #FFF2F3;
+      --danger: #D84A5A;
+      --danger-soft: #FFF2F4;
 
-      /* Crisp small border-radius system matching reference screenshots */
+      /* Crisp small border-radius system */
       --r-card: 8px;
       --r-modal: 10px;
       --r-ctrl: 6px;
@@ -58,7 +59,7 @@
     html, body {
       margin: 0;
       padding: 0;
-      background: #F2F0F1;
+      background: #F3F1F2;
       color: var(--text);
       font-family: var(--sans);
       line-height: 1.5;
@@ -78,7 +79,7 @@
       background: var(--bg);
       position: relative;
       overflow-x: hidden;
-      box-shadow: 0 0 40px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.035);
     }
 
     .tabular {
@@ -102,7 +103,89 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Top Nav Bar */
+    /* ==================== HOME TOP SYMMETRIC BAR ==================== */
+    .home-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(16px + var(--safe-top)) 20px 0;
+      min-height: calc(52px + var(--safe-top));
+    }
+
+    .home-top-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .circle-outline-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.25px solid rgba(255, 118, 134, 0.65);
+      background: #FFFFFF;
+      color: #FF6F82;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 10px rgba(255, 114, 134, 0.1);
+      flex-shrink: 0;
+      padding: 0;
+    }
+
+    .circle-outline-btn:active {
+      transform: scale(0.92);
+    }
+
+    .music-btn:not(.playing)::after {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 1.35px;
+      background: #FF6F82;
+      transform: rotate(-42deg);
+      border-radius: 2px;
+      opacity: 0.85;
+    }
+
+    .music-btn.playing {
+      background: var(--coral-soft);
+      border-color: #FF6B84;
+      box-shadow: 0 0 0 4px rgba(255, 107, 132, 0.12);
+    }
+
+    .music-btn.playing svg {
+      animation: musicFloat 2.4s ease-in-out infinite;
+    }
+
+    @keyframes musicFloat {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.08) rotate(-8deg); }
+    }
+
+    .track-chip {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      border: none;
+      background: transparent;
+      color: #D9697B;
+      border-radius: var(--r-sm);
+      padding: 3px 6px;
+      font-size: 11.5px;
+      cursor: pointer;
+      font-family: inherit;
+      animation: pageFade 0.2s ease;
+    }
+
+    .track-chip.show {
+      display: inline-flex;
+    }
+
+    /* Sub-page Top Nav Bar */
     .nav-bar {
       display: flex;
       align-items: center;
@@ -117,17 +200,6 @@
       color: #FFFFFF;
     }
 
-    .nav-title {
-      position: absolute;
-      left: 50%;
-      top: calc(50% + var(--safe-top) / 2);
-      transform: translate(-50%, -50%);
-      font-size: 16px;
-      font-weight: 500;
-      letter-spacing: 0.5px;
-      pointer-events: none;
-    }
-
     .nav-icon-btn {
       width: 36px;
       height: 36px;
@@ -140,11 +212,11 @@
       justify-content: center;
       cursor: pointer;
       padding: 0;
-      transition: opacity 0.15s ease, transform 0.15s ease;
+      transition: transform 0.15s ease;
     }
 
     .nav-icon-btn:active {
-      transform: scale(0.92);
+      transform: scale(0.9);
     }
 
     .nav-action-btn {
@@ -160,105 +232,30 @@
       align-items: center;
       gap: 3px;
       backdrop-filter: blur(4px);
-      transition: all 0.15s ease;
+      font-family: inherit;
     }
 
     .nav-action-btn:active {
       transform: scale(0.95);
     }
 
-    /* Music Row (Top-left below nav) */
-    .music-row {
-      padding: 2px 18px 0;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      height: 36px;
-      gap: 8px;
-    }
-
-    .music-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1.4px solid rgba(255, 114, 125, 0.72);
-      background: #FFFFFF;
-      color: #FF6F7D;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      position: relative;
-      transition: all 0.2s ease;
-      box-shadow: 0 3px 10px rgba(255, 111, 125, 0.12);
-      flex-shrink: 0;
-    }
-
-    .music-btn:not(.playing)::after {
-      content: "";
-      position: absolute;
-      width: 21px;
-      height: 1.5px;
-      background: #FF6F7D;
-      transform: rotate(-42deg);
-      border-radius: 2px;
-      opacity: 0.85;
-    }
-
-    .music-btn.playing {
-      background: var(--coral-soft);
-      border-color: #FF6B80;
-      box-shadow: 0 0 0 4px rgba(255, 107, 128, 0.14);
-    }
-
-    .music-btn.playing svg {
-      animation: musicFloat 2.4s ease-in-out infinite;
-    }
-
-    @keyframes musicFloat {
-      0%, 100% { transform: scale(1) rotate(0deg); }
-      50% { transform: scale(1.08) rotate(-8deg); }
-    }
-
-    .music-btn:active {
-      transform: scale(0.92);
-    }
-
-    .track-chip {
-      display: none;
-      align-items: center;
-      gap: 4px;
-      border: 1px solid #F2DFE2;
-      background: #FFFFFF;
-      color: #D96071;
-      border-radius: var(--r-ctrl);
-      padding: 3px 9px;
-      font-size: 11.5px;
-      cursor: pointer;
-      animation: pageFade 0.2s ease;
-    }
-
-    .track-chip.show {
-      display: inline-flex;
-    }
-
-    /* Hero Title with Framed Watermark */
+    /* Hero Title with Subtle Watermark */
     .hero-head {
       text-align: center;
       position: relative;
-      padding: 4px 16px 4px;
+      padding: 16px 16px 4px;
     }
 
     .hero-watermark {
       position: absolute;
       left: 50%;
-      top: 0;
+      top: 10px;
       transform: translateX(-50%);
       font-family: -apple-system, "Helvetica Neue", Arial, sans-serif;
-      font-size: clamp(22px, 6.8vw, 30px);
+      font-size: clamp(24px, 7.2vw, 31px);
       font-weight: 700;
-      letter-spacing: 2.5px;
-      color: rgba(0, 0, 0, 0.036);
+      letter-spacing: 3px;
+      color: rgba(0, 0, 0, 0.032);
       white-space: nowrap;
       pointer-events: none;
       user-select: none;
@@ -268,17 +265,17 @@
       position: relative;
       margin: 0;
       font-family: var(--serif);
-      font-size: 29px;
+      font-size: 31px;
       font-weight: 600;
-      letter-spacing: 2.2px;
+      letter-spacing: 2.5px;
       color: #242122;
       line-height: 1.25;
     }
 
     .hero-subtitle {
-      margin-top: 8px;
+      margin-top: 10px;
       font-size: 13.5px;
-      color: var(--text-secondary);
+      color: #706B6D;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -286,13 +283,13 @@
     }
 
     .info-i-btn {
-      width: 17px;
-      height: 17px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
       border: none;
-      background: #CCCCCC;
+      background: #CFCBCC;
       color: #FFFFFF;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       font-family: Georgia, serif;
       display: inline-flex;
@@ -308,11 +305,11 @@
       background: var(--coral);
     }
 
-    /* Sleek Single-Line Medical Notice Chip (Replaces bulky alert box) */
+    /* Ultra-clean Single-line Alert Notice (Only when abnormal) */
     .alert-dock {
       display: none;
       justify-content: center;
-      padding: 10px 18px 0;
+      padding: 12px 18px 0;
     }
 
     .alert-dock.show {
@@ -322,18 +319,17 @@
     .alert-chip {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       max-width: 100%;
       border: none;
-      background: #FFF1F2;
-      color: #C44554;
+      background: #FFF2F3;
+      color: #C74959;
       border-radius: var(--r-ctrl);
-      padding: 6px 12px;
-      font-size: 12.5px;
+      padding: 5px 11px;
+      font-size: 12px;
       line-height: 1.35;
       cursor: pointer;
       font-family: inherit;
-      transition: opacity 0.15s ease, transform 0.12s ease;
     }
 
     .alert-chip:active {
@@ -341,12 +337,11 @@
     }
 
     .alert-chip-dot {
-      width: 6px;
-      height: 6px;
+      width: 5.5px;
+      height: 5.5px;
       border-radius: 50%;
       background: #E25563;
       flex-shrink: 0;
-      box-shadow: 0 0 0 3px rgba(226, 85, 99, 0.16);
     }
 
     .alert-chip-text {
@@ -355,104 +350,14 @@
       white-space: nowrap;
     }
 
-    .alert-chip-arrow {
-      flex-shrink: 0;
-      opacity: 0.7;
-    }
-
-    /* Slot Switcher (Harmonious coral/rose palette, no jarring green dot) */
-    .slot-bar-wrap {
-      text-align: center;
-      margin-top: 12px;
-    }
-
-    .slot-bar {
-      display: inline-flex;
-      align-items: center;
-      background: #F3EFF1;
-      border-radius: var(--r-ctrl);
-      padding: 3px;
-      gap: 2px;
-    }
-
-    .slot-pill {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 13px;
-      font-weight: 500;
-      padding: 5px 15px;
-      border-radius: var(--r-sm);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      transition: all 0.16s ease;
-      font-family: inherit;
-    }
-
-    .slot-pill.active {
-      background: #FFFFFF;
-      color: #FF667F;
-      font-weight: 600;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-    }
-
-    .slot-mark {
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .slot-pill.done .slot-mark.mark-done {
-      display: inline-flex;
-      color: #C7B9BE;
-    }
-
-    .slot-pill.active.done .slot-mark.mark-done {
-      color: #FF8393;
-    }
-
-    .slot-pill.low .slot-mark.mark-done {
-      display: none;
-    }
-
-    .slot-pill.low .slot-mark.mark-low {
-      display: inline-flex;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #E25563;
-    }
-
-    .slot-pill.running .slot-mark.mark-done,
-    .slot-pill.running .slot-mark.mark-low {
-      display: none;
-    }
-
-    .slot-pill.running .slot-mark.mark-run {
-      display: inline-flex;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #FF667F;
-      animation: pulseTiny 1.4s infinite;
-    }
-
-    @keyframes pulseTiny {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.35; transform: scale(1.25); }
-    }
-
-    /* Main Center Stage (Responsive to prevent clipping on 360px phones) */
+    /* ==================== HOME MAIN STAGE ==================== */
     .main-stage {
       flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12px 10px 12px;
+      padding: 18px 10px 24px;
     }
 
     .orb-row {
@@ -460,23 +365,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 4px;
-      gap: 4px;
-      max-width: 396px;
+      padding: 0 8px;
+      gap: 6px;
+      max-width: 400px;
     }
 
     .side-action {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       border: none;
       background: transparent;
       cursor: pointer;
       padding: 4px 2px;
       width: 62px;
       flex-shrink: 0;
-      position: relative;
       font-family: inherit;
     }
 
@@ -485,80 +389,61 @@
     }
 
     .side-circle {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
-      background: var(--grad-soft);
+      background: var(--grad-side);
       color: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 7px 16px rgba(255, 114, 128, 0.26);
+      box-shadow: 0 8px 18px rgba(255, 114, 134, 0.24);
       transition: transform 0.15s ease;
-      position: relative;
-    }
-
-    .side-badge {
-      position: absolute;
-      top: -4px;
-      right: -5px;
-      min-width: 21px;
-      height: 16px;
-      padding: 0 4px;
-      border-radius: 999px;
-      background: #FFFFFF;
-      color: #FF627E;
-      font-size: 9.5px;
-      font-weight: 700;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-    }
-
-    .side-badge.show {
-      display: inline-flex;
     }
 
     .side-label {
       font-size: 12px;
-      color: #555152;
+      color: #5C5759;
       white-space: nowrap;
+      letter-spacing: 0.2px;
     }
 
-    /* Center Big Orb (Fluid width for 360px–460px screens) */
+    /* Center Pearl-Ring Orb matching Reference 2982_2.jpg */
     .orb-shell {
       position: relative;
-      width: clamp(180px, 51vw, 212px);
-      height: clamp(180px, 51vw, 212px);
+      width: clamp(192px, 53vw, 224px);
+      height: clamp(192px, 53vw, 224px);
       border-radius: 50%;
       background: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 12px 34px rgba(255, 116, 134, 0.17), 0 2px 10px rgba(0, 0, 0, 0.04);
+      box-shadow:
+        0 14px 40px rgba(255, 110, 140, 0.18),
+        0 0 24px rgba(255, 135, 155, 0.12),
+        0 2px 8px rgba(0, 0, 0, 0.025);
       flex-shrink: 0;
     }
 
     .orb-ring-svg {
       position: absolute;
-      inset: 4px;
-      width: calc(100% - 8px);
-      height: calc(100% - 8px);
+      inset: 1px;
+      width: calc(100% - 2px);
+      height: calc(100% - 2px);
       transform: rotate(-90deg);
       pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
     }
 
-    .orb-ring-track {
-      fill: none;
-      stroke: rgba(255, 118, 132, 0.1);
-      stroke-width: 4;
+    .orb-ring-svg.visible {
+      opacity: 1;
     }
 
     .orb-ring-bar {
       fill: none;
-      stroke: #FF7183;
-      stroke-width: 4;
+      stroke: #FF788C;
+      stroke-width: 2.4;
       stroke-linecap: round;
       transition: stroke-dashoffset 0.35s linear, stroke 0.25s ease;
     }
@@ -568,11 +453,11 @@
     }
 
     .orb-btn {
-      width: calc(100% - 22px);
-      height: calc(100% - 22px);
+      width: calc(100% - 26px);
+      height: calc(100% - 26px);
       border-radius: 50%;
       border: none;
-      background: var(--grad-main);
+      background: var(--grad-orb);
       color: #FFFFFF;
       cursor: pointer;
       display: flex;
@@ -583,7 +468,7 @@
       overflow: hidden;
       user-select: none;
       touch-action: manipulation;
-      box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.25);
+      box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.24);
       transition: transform 0.12s ease, background 0.25s ease;
       font-family: inherit;
     }
@@ -599,14 +484,14 @@
     .orb-top-text {
       font-size: 13.5px;
       font-weight: 400;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.7px;
       opacity: 0.94;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
       pointer-events: none;
     }
 
     .orb-center-slot {
-      min-height: 46px;
+      min-height: 48px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -614,32 +499,32 @@
     }
 
     .orb-timer {
-      font-size: clamp(32px, 9.2vw, 39px);
-      font-weight: 500;
-      letter-spacing: 1.2px;
+      font-size: clamp(34px, 9.6vw, 41px);
+      font-weight: 400;
+      letter-spacing: 1.5px;
       line-height: 1.1;
       display: none;
     }
 
     .orb-play-icon {
-      width: 31px;
-      height: 31px;
+      width: 32px;
+      height: 32px;
       margin-left: 4px;
-      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.12));
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.1));
     }
 
     .orb-sub-text {
       font-size: 11px;
       opacity: 0.88;
-      margin-top: 6px;
-      letter-spacing: 0.2px;
+      margin-top: 7px;
+      letter-spacing: 0.3px;
       pointer-events: none;
     }
 
     .ripple {
       position: absolute;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.34);
       transform: scale(0);
       animation: rippleOut 0.58s ease-out;
       pointer-events: none;
@@ -649,41 +534,38 @@
       to { transform: scale(2.8); opacity: 0; }
     }
 
-    /* Counter Readout (1 / 4) */
+    /* Aligned Effective / Taps Readout (3-column grid for exact centering) */
     .count-readout {
-      margin-top: 24px;
-      text-align: center;
+      margin-top: 38px;
+      display: grid;
+      grid-template-columns: 56px 20px 56px;
+      row-gap: 6px;
+      align-items: baseline;
+      justify-items: center;
     }
 
-    .count-fraction {
-      display: inline-flex;
-      align-items: baseline;
-      justify-content: center;
-      gap: 10px;
-      font-size: 34px;
+    .count-num {
+      font-size: 36px;
       font-weight: 300;
-      color: #2A2728;
-      line-height: 1.1;
+      color: #2B2729;
+      line-height: 1.05;
     }
 
     .count-slash {
       font-size: 26px;
-      color: #5C5758;
-      font-weight: 300;
+      font-weight: 200;
+      color: #6B6568;
+      line-height: 1.05;
     }
 
-    .count-labels {
-      margin-top: 5px;
-      display: flex;
-      justify-content: center;
-      gap: 28px;
+    .count-lbl {
       font-size: 12.5px;
-      color: var(--text-secondary);
+      color: #7D7779;
     }
 
-    /* Minimal Subtle Link Only Shown While Counting */
+    /* Subtle fallback link only during counting */
     .live-foot {
-      margin-top: 14px;
+      margin-top: 18px;
       min-height: 26px;
       display: flex;
       align-items: center;
@@ -700,7 +582,6 @@
       border-radius: var(--r-sm);
       cursor: pointer;
       font-family: inherit;
-      transition: color 0.15s ease, background 0.15s ease;
     }
 
     .end-session-link.show {
@@ -710,72 +591,46 @@
 
     .end-session-link:active {
       color: var(--text-secondary);
-      background: rgba(0, 0, 0, 0.04);
+      background: rgba(0, 0, 0, 0.035);
     }
 
-    /* Bottom Compact Today Strip */
-    .today-dock {
-      padding: 0 16px calc(14px + var(--safe-bottom));
+    /* Borderless Ultra-Faint Single Line at Bottom of Home */
+    .home-whisper-dock {
+      padding: 8px 20px calc(22px + var(--safe-bottom));
+      text-align: center;
     }
 
-    .today-bar {
-      background: #FFFFFF;
-      border: 1px solid #F0ECEE;
-      border-radius: var(--r-card);
-      padding: 10px 13px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.025);
-      cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-
-    .today-bar:active {
-      transform: scale(0.985);
-    }
-
-    .today-bar-left {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      white-space: nowrap;
-    }
-
-    .today-bar-left strong {
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .today-bar-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text);
-      flex-shrink: 0;
-    }
-
-    .status-tag {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 7px;
+    .whisper-line-btn {
+      border: none;
+      background: transparent;
+      color: #ACA6A9;
+      font-size: 12px;
+      letter-spacing: 0.2px;
+      padding: 6px 10px;
       border-radius: var(--r-sm);
-      font-size: 11px;
-      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: color 0.15s ease;
     }
 
-    .tag-ok { background: var(--ok-soft); color: var(--ok); }
-    .tag-warn { background: var(--warn-soft); color: var(--warn); }
-    .tag-danger { background: var(--danger-soft); color: var(--danger); }
-    .tag-muted { background: var(--surface-soft); color: var(--text-muted); }
+    .whisper-line-btn:active {
+      color: #756E71;
+    }
+
+    .whisper-line-btn .whisper-em {
+      color: #D87785;
+      font-weight: 500;
+    }
 
     /* ==========================================
        PAGE 2: GESTATION WEEKS (选择孕周)
        ========================================== */
     .gestation-card-wrap {
-      padding: 22px 18px 56px;
+      padding: 24px 20px 58px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -785,17 +640,17 @@
       width: 100%;
       background: #FFFFFF;
       border-radius: var(--r-card);
-      padding: 32px 22px 62px;
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.045);
+      padding: 34px 24px 62px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.04);
       position: relative;
     }
 
     .slider-block {
-      margin-bottom: 32px;
+      margin-bottom: 34px;
     }
 
     .slider-block:last-of-type {
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
 
     .slider-val-row {
@@ -806,7 +661,7 @@
     .slider-big-num {
       font-size: 32px;
       font-weight: 500;
-      color: #222222;
+      color: #242122;
     }
 
     .slider-unit {
@@ -821,7 +676,7 @@
       width: 100%;
       height: 3px;
       border-radius: 99px;
-      background: #E2E0E1;
+      background: #E6E3E4;
       outline: none;
       margin: 12px 0;
     }
@@ -833,8 +688,8 @@
       height: 28px;
       border-radius: 50%;
       background: #FFFFFF;
-      border: 1px solid #F0ECEE;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+      border: 1px solid #F2EEF0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
       cursor: pointer;
     }
 
@@ -843,8 +698,8 @@
       height: 28px;
       border-radius: 50%;
       background: #FFFFFF;
-      border: 1px solid #F0ECEE;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+      border: 1px solid #F2EEF0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
       cursor: pointer;
     }
 
@@ -852,51 +707,44 @@
       display: flex;
       justify-content: space-between;
       font-size: 12px;
-      color: #7D787A;
+      color: #8A8587;
       margin-top: 8px;
       padding: 0 2px;
     }
 
-    /* Single-line crisp due date row (Fixes awkward line wrap in 3026.jpg) */
+    /* Ultra-minimal borderless due-date row */
     .due-preview-row {
-      margin-top: 16px;
+      margin-top: 14px;
       padding-top: 16px;
-      border-top: 1px solid #F3EFF1;
+      border-top: 1px solid #F5F2F3;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      position: relative;
     }
 
-    .due-label-group {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      white-space: nowrap;
-    }
-
-    .due-label-main {
+    .due-label {
       font-size: 13.5px;
-      color: var(--text);
+      color: var(--text-secondary);
+    }
+
+    .due-value-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: #D86274;
+      font-size: 13.5px;
       font-weight: 500;
     }
 
-    .due-label-hint {
-      font-size: 11.5px;
-      color: var(--text-muted);
-    }
-
-    .due-date-inline {
-      border: 1px solid #F6E1E4;
-      background: #FFF7F7;
-      color: #D8586B;
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 5px 10px;
-      border-radius: var(--r-ctrl);
+    .due-native-overlay {
+      position: absolute;
+      inset: -6px -4px;
+      opacity: 0;
+      width: calc(100% + 8px);
+      height: calc(100% + 12px);
       cursor: pointer;
-      flex-shrink: 0;
     }
 
     .confirm-orb-btn {
@@ -908,13 +756,13 @@
       height: 60px;
       border-radius: 50%;
       border: none;
-      background: var(--grad-main);
+      background: var(--grad-orb);
       color: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(255, 102, 126, 0.36);
+      box-shadow: 0 10px 24px rgba(255, 102, 132, 0.34);
       transition: transform 0.15s ease;
     }
 
@@ -926,7 +774,7 @@
        PAGE 3: HISTORY & TRENDS (历史记录)
        ========================================== */
     .history-header-bg {
-      background: linear-gradient(155deg, #FF8E7A 0%, #FF6B80 65%, #FF5D89 100%);
+      background: var(--grad-header);
       color: #FFFFFF;
       padding-bottom: 62px;
       position: relative;
@@ -947,7 +795,7 @@
     }
 
     .history-sheet-wrap {
-      padding: 0 14px calc(24px + var(--safe-bottom));
+      padding: 0 16px calc(24px + var(--safe-bottom));
       margin-top: -42px;
       position: relative;
       z-index: 5;
@@ -959,18 +807,18 @@
     .history-sheet {
       background: #FFFFFF;
       border-radius: var(--r-card);
-      padding: 16px 15px 22px;
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.05);
+      padding: 16px 16px 24px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.045);
       flex: 1;
     }
 
     .seg-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: #F5F2F3;
+      background: #F6F4F5;
       border-radius: var(--r-ctrl);
       padding: 3px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .seg-tab {
@@ -988,9 +836,9 @@
 
     .seg-tab.active {
       background: #FFFFFF;
-      color: #FF627E;
+      color: #FF6480;
       font-weight: 600;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
     }
 
     .sub-panel {
@@ -1002,7 +850,7 @@
       animation: pageFade 0.18s ease;
     }
 
-    /* Vertical Timeline */
+    /* Clean Sparse Vertical Timeline (Recorded entries only, click row to edit) */
     .timeline-day {
       margin-bottom: 18px;
     }
@@ -1013,17 +861,27 @@
 
     .tl-row {
       display: grid;
-      grid-template-columns: 90px 26px 1fr;
+      grid-template-columns: 92px 26px 1fr;
       align-items: start;
       position: relative;
+    }
+
+    .tl-row.clickable {
+      cursor: pointer;
+      border-radius: var(--r-sm);
+      transition: background 0.14s ease;
+    }
+
+    .tl-row.clickable:active {
+      background: #FAF7F8;
     }
 
     .tl-left {
       text-align: right;
       padding-right: 6px;
       font-size: 12.5px;
-      color: var(--text-secondary);
-      line-height: 22px;
+      color: #827D7F;
+      line-height: 24px;
     }
 
     .tl-row.day-head .tl-left {
@@ -1042,10 +900,10 @@
 
     .tl-line {
       position: absolute;
-      top: 18px;
+      top: 19px;
       bottom: -14px;
-      width: 1.5px;
-      background: #F6C5CA;
+      width: 1.4px;
+      background: #F6CDD2;
     }
 
     .timeline-day .tl-row:last-child .tl-line {
@@ -1056,15 +914,15 @@
       width: 18px;
       height: 18px;
       border-radius: 50%;
-      background: var(--grad-soft);
+      background: var(--grad-side);
       color: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
       z-index: 2;
-      margin-top: 2px;
-      box-shadow: 0 2px 6px rgba(255, 108, 128, 0.28);
+      margin-top: 3px;
+      box-shadow: 0 2px 6px rgba(255, 108, 132, 0.25);
     }
 
     .tl-node-major.alert {
@@ -1075,14 +933,10 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #FF7B7D;
+      background: #FF7E84;
       position: relative;
       z-index: 2;
-      margin-top: 7.5px;
-    }
-
-    .tl-node-minor.empty {
-      background: #DFDADB;
+      margin-top: 8.5px;
     }
 
     .tl-right {
@@ -1099,7 +953,7 @@
       font-size: 13.5px;
       font-weight: 600;
       color: #2A2728;
-      line-height: 22px;
+      line-height: 24px;
     }
 
     .tl-slot-line {
@@ -1109,7 +963,12 @@
       gap: 8px;
       font-size: 13.5px;
       color: #464243;
-      line-height: 22px;
+      line-height: 24px;
+    }
+
+    .tl-slot-chevron {
+      color: #CFC9CB;
+      flex-shrink: 0;
     }
 
     .tl-slot-meta {
@@ -1119,26 +978,9 @@
       line-height: 1.45;
     }
 
-    .tl-mini-btn {
-      border: none;
-      background: #F5F2F3;
-      color: var(--text-secondary);
-      border-radius: var(--r-sm);
-      padding: 2px 8px;
-      font-size: 11.5px;
-      cursor: pointer;
-      flex-shrink: 0;
-      font-family: inherit;
-    }
-
-    .tl-mini-btn:hover {
-      color: #FF627E;
-      background: var(--coral-soft);
-    }
-
     .tl-issue-box {
-      margin: 5px 0 6px;
-      padding: 7px 10px;
+      margin: 4px 0 6px;
+      padding: 6px 9px;
       border-radius: var(--r-sm);
       border-left: 2.5px solid #E25563;
       background: #FFF6F7;
@@ -1147,57 +989,44 @@
       line-height: 1.5;
     }
 
-    .tl-day-footer {
-      display: flex;
-      justify-content: flex-end;
-      padding: 0 0 4px;
-    }
-
-    .text-danger-btn {
-      border: none;
-      background: transparent;
-      color: #C78A90;
-      font-size: 12px;
-      cursor: pointer;
-      padding: 2px 6px;
-      border-radius: var(--r-sm);
-      font-family: inherit;
-    }
-
-    /* Trends & Tools Tab */
-    .section-box {
-      margin-bottom: 18px;
-    }
-
-    .section-box:last-child {
-      margin-bottom: 0;
-    }
-
-    .section-head {
-      display: flex;
+    .status-tag {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
+      padding: 1px 6px;
+      border-radius: var(--r-sm);
+      font-size: 11px;
+      font-weight: 600;
     }
 
-    .section-head h3 {
+    .tag-ok { background: var(--ok-soft); color: var(--ok); }
+    .tag-warn { background: var(--warn-soft); color: var(--warn); }
+    .tag-danger { background: var(--danger-soft); color: var(--danger); }
+    .tag-muted { background: var(--surface-soft); color: var(--text-muted); }
+
+    /* Seamless Borderless Trend Chart (Zero horizontal scrollbar) */
+    .trend-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .trend-head h3 {
       margin: 0;
       font-size: 14px;
       font-weight: 600;
       color: var(--text);
     }
 
-    .section-head span {
+    .trend-head span {
       font-size: 12px;
       color: var(--text-muted);
     }
 
-    .chart-box {
-      background: #FCFBFB;
-      border: 1px solid var(--border);
-      border-radius: var(--r-card);
-      padding: 12px 10px 10px;
-      overflow-x: auto;
+    .trend-chart-stage {
+      width: 100%;
+      overflow: hidden;
     }
 
     .chart-legend {
@@ -1206,8 +1035,7 @@
       flex-wrap: wrap;
       font-size: 11.5px;
       color: var(--text-secondary);
-      margin-top: 9px;
-      padding-left: 2px;
+      margin-top: 10px;
     }
 
     .legend-item {
@@ -1220,7 +1048,7 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      border: 2px solid #FF6B80;
+      border: 2px solid #FF6B84;
       background: #FFFFFF;
     }
 
@@ -1228,164 +1056,63 @@
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #D64755;
+      background: #D84A5A;
     }
 
     .legend-dash {
       width: 12px;
       height: 0;
-      border-top: 1.8px dashed #469070;
+      border-top: 1.6px dashed #469070;
     }
 
-    .setting-line {
+    .trend-action-wrap {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid #F5F2F3;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 0;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
+      justify-content: center;
     }
 
-    .setting-title {
+    .trend-report-btn {
+      width: 100%;
+      border: 1px solid #F3DFE2;
+      background: #FFF8F8;
+      color: #D4586A;
+      border-radius: var(--r-ctrl);
+      padding: 10px 14px;
       font-size: 13.5px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .setting-sub {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    .input-compact {
-      width: 72px;
-      padding: 6px 8px;
-      border-radius: var(--r-ctrl);
-      border: 1px solid #E7E2E4;
-      background: #FAFAFA;
-      font-size: 13.5px;
-      font-weight: 600;
-      text-align: center;
-      color: var(--text);
-      font-family: inherit;
-      flex-shrink: 0;
-    }
-
-    .input-compact:focus {
-      outline: none;
-      border-color: #FF8795;
-      background: #FFFFFF;
-    }
-
-    .pwa-card {
-      background: #FFF7F7;
-      border: 1px solid #F6E1E4;
-      border-radius: var(--r-card);
-      padding: 11px 13px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .pwa-card-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: #B64253;
-    }
-
-    .pwa-card-desc {
-      font-size: 11.5px;
-      color: #8C5A61;
-      margin-top: 2px;
-    }
-
-    .pwa-install-btn {
-      border: none;
-      background: var(--grad-soft);
-      color: #FFFFFF;
-      border-radius: var(--r-ctrl);
-      padding: 6px 13px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      flex-shrink: 0;
-      font-family: inherit;
-    }
-
-    /* Unified Harmonious Tool Buttons */
-    .tool-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-    }
-
-    .tool-btn {
-      border: 1px solid #ECE7E9;
-      background: #FFFFFF;
-      color: #3D393A;
-      border-radius: var(--r-ctrl);
-      padding: 10px 10px;
-      font-size: 13px;
       font-weight: 500;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: all 0.14s ease;
       font-family: inherit;
+      transition: transform 0.12s ease;
     }
 
-    .tool-btn svg {
-      color: #FF7885;
-      flex-shrink: 0;
-    }
-
-    .tool-btn:active {
-      transform: scale(0.97);
-      background: #FAF7F8;
-    }
-
-    .tool-btn.subtle-muted {
-      background: #FAFAFA;
-      color: var(--text-secondary);
-    }
-
-    .tool-btn.subtle-muted svg {
-      color: #A6A1A3;
-    }
-
-    .clear-row {
-      margin-top: 12px;
-      text-align: center;
-    }
-
-    .clear-link-btn {
-      border: none;
-      background: transparent;
-      color: #C47A82;
-      font-size: 12.5px;
-      padding: 6px 12px;
-      border-radius: var(--r-sm);
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .clear-link-btn:active {
-      background: var(--danger-soft);
+    .trend-report-btn:active {
+      transform: scale(0.985);
     }
 
     .empty-block {
       text-align: center;
-      padding: 26px 12px;
+      padding: 36px 14px;
       color: var(--text-muted);
       font-size: 13px;
-      line-height: 1.75;
+      line-height: 1.8;
+    }
+
+    .empty-demo-link {
+      margin-top: 10px;
+      display: inline-block;
+      border: none;
+      background: transparent;
+      color: #E06B7D;
+      font-size: 12.5px;
+      cursor: pointer;
+      padding: 4px 8px;
+      font-family: inherit;
     }
 
     /* ==========================================
@@ -1394,7 +1121,7 @@
     .modal-mask {
       position: fixed;
       inset: 0;
-      background: rgba(28, 24, 25, 0.42);
+      background: rgba(28, 24, 25, 0.38);
       backdrop-filter: blur(2px);
       -webkit-backdrop-filter: blur(2px);
       display: none;
@@ -1416,13 +1143,13 @@
 
     .modal-card {
       width: 100%;
-      max-width: 370px;
+      max-width: 360px;
       max-height: 84dvh;
       overflow-y: auto;
       background: #FFFFFF;
       border-radius: var(--r-modal);
       padding: 18px 18px 16px;
-      box-shadow: 0 16px 44px rgba(0, 0, 0, 0.16);
+      box-shadow: 0 16px 46px rgba(0, 0, 0, 0.15);
       animation: popIn 0.18s ease;
     }
 
@@ -1450,13 +1177,85 @@
       height: 28px;
       border-radius: var(--r-sm);
       border: none;
-      background: #F4F2F3;
+      background: #F5F2F3;
       color: var(--text-secondary);
       font-size: 16px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+    }
+
+    /* Clean Single-Column Tool Menu inside Right Top-bar Modal */
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      border: none;
+      border-bottom: 1px solid #F5F2F3;
+      background: transparent;
+      padding: 13px 2px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text);
+      transition: opacity 0.14s ease;
+    }
+
+    .menu-item:last-child {
+      border-bottom: none;
+    }
+
+    .menu-item:active {
+      opacity: 0.65;
+    }
+
+    .menu-item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .menu-item-left svg {
+      color: #FF7889;
+      flex-shrink: 0;
+    }
+
+    .menu-item-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .menu-foot-danger {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #F5F2F3;
+      text-align: center;
+    }
+
+    .weak-danger-link {
+      border: none;
+      background: transparent;
+      color: #B8AEB1;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      font-family: inherit;
+      transition: color 0.15s ease;
+    }
+
+    .weak-danger-link:hover,
+    .weak-danger-link:active {
+      color: #C85A66;
     }
 
     .dialog-body {
@@ -1512,16 +1311,16 @@
     }
 
     .dialog-btn.primary {
-      background: var(--grad-soft);
+      background: var(--grad-side);
       color: #FFFFFF;
       font-weight: 600;
-      box-shadow: 0 4px 12px rgba(255, 108, 128, 0.22);
+      box-shadow: 0 4px 12px rgba(255, 108, 132, 0.22);
     }
 
     .dialog-btn.danger {
       background: var(--danger-soft);
       color: var(--danger);
-      border-color: rgba(214, 71, 85, 0.18);
+      border-color: rgba(216, 74, 90, 0.18);
       font-weight: 600;
     }
 
@@ -1661,6 +1460,16 @@
       font-family: inherit;
     }
 
+    .edit-delete-foot {
+      display: none;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .edit-delete-foot.show {
+      display: block;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -1691,26 +1500,30 @@
 <body>
   <div class="app-frame">
 
-    <!-- ==================== PAGE 1: MAIN COUNT ==================== -->
+    <!-- ==================== PAGE 1: MINIMALIST HOME ==================== -->
     <section id="page-home" class="page active">
-      <header class="nav-bar">
-        <span style="width: 36px;"></span>
-        <div class="nav-title">计胎动</div>
-        <span style="width: 36px;"></span>
-      </header>
+      <!-- Top Symmetric Circular Buttons (Left: Music, Right: Tools Menu) -->
+      <div class="home-top-bar">
+        <div class="home-top-left">
+          <button class="circle-outline-btn music-btn" id="musicToggleBtn" type="button" aria-label="开关舒缓轻音乐" title="点击播放或暂停音乐">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18V5l12-2v13"/>
+              <circle cx="6" cy="18" r="3"/>
+              <circle cx="18" cy="16" r="3"/>
+            </svg>
+          </button>
+          <button class="track-chip" id="trackChipBtn" type="button" title="切换曲目">
+            <span id="trackChipLabel">八音盒摇篮曲</span>
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+        </div>
 
-      <!-- Top-left Soothing Music Toggle -->
-      <div class="music-row">
-        <button class="music-btn" id="musicToggleBtn" type="button" aria-label="开关舒缓轻音乐" title="点击播放或暂停音乐">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 18V5l12-2v13"/>
-            <circle cx="6" cy="18" r="3"/>
-            <circle cx="18" cy="16" r="3"/>
+        <button class="circle-outline-btn" id="openToolsBtn" type="button" aria-label="工具与数据" title="工具与数据">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="6" cy="12" r="1.7"/>
+            <circle cx="12" cy="12" r="1.7"/>
+            <circle cx="18" cy="12" r="1.7"/>
           </svg>
-        </button>
-        <button class="track-chip" id="trackChipBtn" type="button" title="切换曲目">
-          <span id="trackChipLabel">八音盒摇篮曲</span>
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
         </button>
       </div>
 
@@ -1723,40 +1536,16 @@
         </div>
       </div>
 
-      <!-- Compact, Harmonious Single-Line Alert Chip -->
+      <!-- Subtle Alert Chip (Only shown if today has an abnormal reading) -->
       <div class="alert-dock" id="homeAlertDock">
         <button class="alert-chip" id="homeAlertChip" type="button">
           <span class="alert-chip-dot"></span>
           <span class="alert-chip-text" id="homeAlertChipText"></span>
-          <svg class="alert-chip-arrow" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.7;flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
       </div>
 
-      <!-- Morning (05:00) / Noon (12:00) / Evening (18:00) Switcher -->
-      <div class="slot-bar-wrap">
-        <div class="slot-bar" id="slotBar" role="tablist">
-          <button class="slot-pill" data-slot="morning" type="button">
-            <span>早</span>
-            <span class="slot-mark mark-done"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-            <span class="slot-mark mark-low"></span>
-            <span class="slot-mark mark-run"></span>
-          </button>
-          <button class="slot-pill" data-slot="noon" type="button">
-            <span>中</span>
-            <span class="slot-mark mark-done"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-            <span class="slot-mark mark-low"></span>
-            <span class="slot-mark mark-run"></span>
-          </button>
-          <button class="slot-pill" data-slot="evening" type="button">
-            <span>晚</span>
-            <span class="slot-mark mark-done"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
-            <span class="slot-mark mark-low"></span>
-            <span class="slot-mark mark-run"></span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Center Orb & Side Buttons -->
+      <!-- Center Orb & Symmetric Side Actions -->
       <div class="main-stage">
         <div class="orb-row">
           <button class="side-action" id="goGestationBtn" type="button">
@@ -1772,9 +1561,8 @@
           </button>
 
           <div class="orb-shell">
-            <svg class="orb-ring-svg" viewBox="0 0 210 210">
-              <circle class="orb-ring-track" cx="105" cy="105" r="101"></circle>
-              <circle class="orb-ring-bar" id="orbRingBar" cx="105" cy="105" r="101"></circle>
+            <svg class="orb-ring-svg" id="orbRingSvg" viewBox="0 0 220 220">
+              <circle class="orb-ring-bar" id="orbRingBar" cx="110" cy="110" r="107.5"></circle>
             </svg>
             <button class="orb-btn" id="mainOrbBtn" type="button" aria-label="开始或记录胎动">
               <span class="orb-top-text" id="orbTopText">开始计数</span>
@@ -1790,7 +1578,6 @@
 
           <button class="side-action" id="goHistoryBtn" type="button">
             <span class="side-circle">
-              <span class="side-badge tabular" id="todayProgressBadge">0/3</span>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="8"/>
                 <circle cx="12" cy="10" r="2.2" fill="currentColor" stroke="none"/>
@@ -1801,34 +1588,25 @@
           </button>
         </div>
 
-        <!-- Effective / Raw Taps Readout -->
-        <div class="count-readout">
-          <div class="count-fraction tabular">
-            <span id="readoutEffective">0</span>
-            <span class="count-slash">/</span>
-            <span id="readoutRaw">0</span>
-          </div>
-          <div class="count-labels">
-            <span>有效</span>
-            <span>点击</span>
-          </div>
+        <!-- Precisely Aligned Effective / Raw Taps Readout -->
+        <div class="count-readout tabular">
+          <span class="count-num" id="readoutEffective">0</span>
+          <span class="count-slash">/</span>
+          <span class="count-num" id="readoutRaw">0</span>
+          <span class="count-lbl">有效</span>
+          <span></span>
+          <span class="count-lbl">点击</span>
         </div>
 
-        <!-- Minimal Fallback Link Only Shown During Active Counting -->
+        <!-- Subtle Fallback Link Only Shown During Active Counting -->
         <div class="live-foot">
           <button class="end-session-link" id="endSessionLink" type="button">结束本次</button>
         </div>
       </div>
 
-      <!-- Compact Today Summary Dock -->
-      <div class="today-dock">
-        <div class="today-bar" id="todayBar" role="button" tabindex="0">
-          <div class="today-bar-left tabular" id="todayBarSlots">今日：早 -- · 中 -- · 晚 --</div>
-          <div class="today-bar-right tabular">
-            <span id="todayBar12h">12h --</span>
-            <span class="status-tag tag-muted" id="todayBarTag">待监测</span>
-          </div>
-        </div>
+      <!-- Borderless Ultra-Faint Single Line -->
+      <div class="home-whisper-dock">
+        <button class="whisper-line-btn tabular" id="homeWhisperBtn" type="button"></button>
       </div>
     </section>
 
@@ -1840,12 +1618,11 @@
             <polyline points="15 18 9 12 15 6"/>
           </svg>
         </button>
-        <div class="nav-title">计胎动</div>
-        <span style="width: 36px;"></span>
+        <span></span>
       </header>
 
-      <div class="hero-head" style="padding-top: 16px;">
-        <div class="hero-watermark" style="top: 10px;">GESTATION WEEKS</div>
+      <div class="hero-head" style="padding-top: 8px;">
+        <div class="hero-watermark" style="top: 2px;">GESTATION WEEKS</div>
         <h2 class="hero-title">选择孕周</h2>
         <div class="hero-subtitle">
           <span>从28周起建议早中晚固定数胎动</span>
@@ -1878,11 +1655,12 @@
           </div>
 
           <div class="due-preview-row">
-            <div class="due-label-group">
-              <span class="due-label-main">预产期</span>
-              <span class="due-label-hint">可点击修改</span>
-            </div>
-            <input type="date" class="due-date-inline tabular" id="gestDueDateInput" />
+            <span class="due-label">预产期</span>
+            <span class="due-value-wrap tabular">
+              <span id="gestDueDateText">--</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.6;"><polyline points="9 18 15 12 9 6"/></svg>
+              <input type="date" class="due-native-overlay" id="gestDueDateInput" aria-label="选择预产期" />
+            </span>
           </div>
 
           <button class="confirm-orb-btn" id="confirmGestationBtn" type="button" aria-label="保存孕周">
@@ -1894,7 +1672,7 @@
       </div>
     </section>
 
-    <!-- ==================== PAGE 3: HISTORY & TRENDS ==================== -->
+    <!-- ==================== PAGE 3: HISTORY & TREND ==================== -->
     <section id="page-history" class="page">
       <div class="history-header-bg">
         <header class="nav-bar on-dark">
@@ -1903,14 +1681,13 @@
               <polyline points="15 18 9 12 15 6"/>
             </svg>
           </button>
-          <div class="nav-title">计胎动</div>
           <button class="nav-action-btn" id="historyManualBtn" type="button">+ 补录</button>
         </header>
 
-        <div class="hero-head" style="padding-top: 12px;">
-          <div class="hero-watermark" style="top: 7px;">HISTORY RECORD</div>
+        <div class="hero-head" style="padding-top: 8px;">
+          <div class="hero-watermark" style="top: 2px;">HISTORY RECORD</div>
           <h2 class="hero-title">历史记录</h2>
-          <div class="hero-subtitle tabular" id="historyHeaderSub">孕周28+0天，已成功记录0次</div>
+          <div class="hero-subtitle tabular" id="historyHeaderSub">孕周28+0天，已记录0次</div>
         </div>
       </div>
 
@@ -1918,82 +1695,105 @@
         <div class="history-sheet">
           <div class="seg-tabs" role="tablist">
             <button class="seg-tab active" data-htab="timeline" type="button">时间轴</button>
-            <button class="seg-tab" data-htab="trends" type="button">趋势与工具</button>
+            <button class="seg-tab" data-htab="trends" type="button">趋势</button>
           </div>
 
-          <!-- Sub-panel 1: Timeline -->
+          <!-- Sub-panel 1: Sparse Timeline -->
           <div id="htab-timeline" class="sub-panel active">
             <div id="timelineContainer"></div>
           </div>
 
-          <!-- Sub-panel 2: Trends & Tools -->
+          <!-- Sub-panel 2: Seamless Trend + Report Card Button -->
           <div id="htab-trends" class="sub-panel">
-            <div class="section-box">
-              <div class="section-head">
-                <h3>近 14 天 12 小时胎动趋势</h3>
-                <span id="chartMetaText">正常值 ≥ 30 次</span>
-              </div>
-              <div class="chart-box" id="trendChartBox"></div>
-              <div class="chart-legend">
-                <span class="legend-item"><span class="legend-ring"></span>12小时总数</span>
-                <span class="legend-item"><span class="legend-dot-alert"></span>异常提醒</span>
-                <span class="legend-item"><span class="legend-dash"></span>正常下限 (30次)</span>
-              </div>
+            <div class="trend-head">
+              <h3>近 14 天 12 小时胎动</h3>
+              <span class="tabular" id="chartMetaText">正常值 ≥ 30 次</span>
             </div>
-
-            <!-- PWA Install Banner -->
-            <div class="pwa-card" id="pwaInstallCard" style="display: none;">
-              <div>
-                <div class="pwa-card-title" id="pwaCardTitle">安装到手机桌面</div>
-                <div class="pwa-card-desc" id="pwaCardDesc">支持离线打开，全屏运行无地址栏</div>
-              </div>
-              <button class="pwa-install-btn" id="pwaInstallBtn" type="button">安装</button>
+            <div class="trend-chart-stage" id="trendChartBox"></div>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-ring"></span>12小时总数</span>
+              <span class="legend-item"><span class="legend-dot-alert"></span>异常提醒</span>
+              <span class="legend-item"><span class="legend-dash"></span>正常下限 (30次)</span>
             </div>
-
-            <div class="section-box">
-              <div class="setting-line">
-                <div>
-                  <div class="setting-title">平时 12 小时基准值</div>
-                  <div class="setting-sub">留空自动按历史均值计算</div>
-                </div>
-                <input type="number" min="10" max="200" placeholder="自动" class="input-compact tabular" id="manualBaselineInput" />
-              </div>
-
-              <div class="tool-grid">
-                <button class="tool-btn" id="genReportBtn" type="button">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                  <span>产检汇总图</span>
-                </button>
-                <button class="tool-btn" id="openReminderBtn" type="button">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                  <span>每日提醒</span>
-                </button>
-                <button class="tool-btn subtle-muted" id="exportCsvBtn" type="button">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                  <span>导出 CSV</span>
-                </button>
-                <button class="tool-btn subtle-muted" id="loadDemoBtn" type="button">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-                  <span>演示数据</span>
-                </button>
-                <button class="tool-btn subtle-muted" id="exportJsonBtn" type="button">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  <span>备份数据</span>
-                </button>
-                <button class="tool-btn subtle-muted" id="importJsonBtn" type="button">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                  <span>恢复备份</span>
-                </button>
-              </div>
-              <div class="clear-row">
-                <button class="clear-link-btn" id="clearAllBtn" type="button">清空全部记录</button>
-              </div>
-              <input type="file" id="importFileInput" accept="application/json" style="display: none;" />
+            <div class="trend-action-wrap">
+              <button class="trend-report-btn" id="trendReportBtn" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span>生成产检汇总图</span>
+              </button>
             </div>
+          </div>
+
+          <div id="historyDemoFoot" style="display:none; margin-top: 16px; text-align: center;">
+            <button class="whisper-line-btn" id="historyExitDemoBtn" type="button">当前为演示数据 · <span class="whisper-em">退出并清空</span></button>
           </div>
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- ==================== CUSTOM MODAL: HOME TOOLS MENU ==================== -->
+  <div class="modal-mask" id="toolsModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3>工具与数据</h3>
+        <button class="modal-close" data-close-modal="toolsModal" type="button" aria-label="关闭">×</button>
+      </div>
+
+      <div class="menu-list">
+        <button class="menu-item" id="menuReportBtn" type="button">
+          <span class="menu-item-left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>生成产检汇总图</span>
+          </span>
+          <span class="menu-item-sub">保存图片给医生</span>
+        </button>
+
+        <button class="menu-item" id="menuReminderBtn" type="button">
+          <span class="menu-item-left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>每日数胎动提醒</span>
+          </span>
+          <span class="menu-item-sub">导入系统日历</span>
+        </button>
+
+        <button class="menu-item" id="menuCsvBtn" type="button">
+          <span class="menu-item-left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>导出 CSV 表格</span>
+          </span>
+          <span class="menu-item-sub">Excel 归档</span>
+        </button>
+
+        <button class="menu-item" id="menuBackupBtn" type="button">
+          <span class="menu-item-left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>备份数据 (JSON)</span>
+          </span>
+          <span class="menu-item-sub">换机不丢失</span>
+        </button>
+
+        <button class="menu-item" id="menuRestoreBtn" type="button">
+          <span class="menu-item-left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>恢复备份</span>
+          </span>
+          <span class="menu-item-sub">选择 JSON 文件</span>
+        </button>
+
+        <button class="menu-item" id="menuPwaBtn" type="button" style="display: none;">
+          <span class="menu-item-left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span id="menuPwaTitle">安装到手机桌面</span>
+          </span>
+          <span class="menu-item-sub" id="menuPwaSub">离线全屏运行</span>
+        </button>
+      </div>
+
+      <div class="menu-foot-danger">
+        <button class="weak-danger-link" id="menuClearBtn" type="button">清空全部记录</button>
+      </div>
+      <input type="file" id="importFileInput" accept="application/json" style="display: none;" />
+    </div>
   </div>
 
   <!-- ==================== CUSTOM MODAL: ALERT DETAILS ==================== -->
@@ -2004,7 +1804,7 @@
         <button class="modal-close" data-close-modal="alertDetailModal" type="button" aria-label="关闭">×</button>
       </div>
       <div class="alert-detail-list" id="alertDetailList"></div>
-      <p class="dialog-body" style="font-size: 12.5px; margin-bottom: 14px;">如刚结束记录存在误操作，可前往「胎动记录」修改或删除；若属实且复测 1 小时仍异常，请及时前往医院检查。</p>
+      <p class="dialog-body" style="font-size: 12.5px; margin-bottom: 14px;">如刚结束记录存在误操作，可在「胎动记录」中点开修改或删除；若属实且复测 1 小时仍异常，请及时前往医院检查。</p>
       <div class="dialog-row">
         <button class="dialog-btn subtle" id="alertGoHistoryBtn" type="button">查看记录</button>
         <button class="dialog-btn primary" data-close-modal="alertDetailModal" type="button">我知道了</button>
@@ -2044,7 +1844,7 @@
         <button class="modal-close" data-close-modal="reportModal" type="button" aria-label="关闭">×</button>
       </div>
       <img class="report-preview-img" id="reportPreviewImg" alt="产检胎动汇总图" />
-      <p class="dialog-body" style="margin-bottom: 12px; font-size: 12px;">可点击下载，或在手机上长按图片保存到相册，产检时直接给医生查看。</p>
+      <p class="dialog-body" style="margin-bottom: 12px; font-size: 12px;">点击下载或长按图片保存到相册，产检时直接给医生查看。</p>
       <div class="dialog-row">
         <button class="dialog-btn subtle" data-close-modal="reportModal" type="button">关闭</button>
         <button class="dialog-btn primary" id="downloadReportBtn" type="button">下载图片</button>
@@ -2139,16 +1939,16 @@
         <strong>就医提示：</strong>胎动过多或过少（较平时胎动<strong>增加 100%</strong> 或<strong>减少 50% 以上</strong>），或每小时少于 3 次、12 小时少于 30 次，均提示胎儿有宫内缺氧可能，请<strong>及时来院就诊</strong>。
       </div>
       <div style="margin-top: 12px; font-size: 12px; color: var(--text-muted); line-height: 1.6;">
-        倒计时满 1 小时后会自动保存记录；所有数据仅保存在本机浏览器本地存储中，不上传云端。
+        倒计时满 1 小时后会自动保存；所有数据仅保存在本机浏览器本地，不上传云端。
       </div>
     </div>
   </div>
 
-  <!-- ==================== MANUAL ENTRY MODAL ==================== -->
+  <!-- ==================== MANUAL / EDIT MODAL ==================== -->
   <div class="modal-mask" id="manualModal" aria-hidden="true">
     <div class="modal-card" role="dialog" aria-modal="true">
       <div class="modal-head">
-        <h3>手动补录 / 修改胎动</h3>
+        <h3 id="manualModalTitle">补录胎动</h3>
         <button class="modal-close" data-close-modal="manualModal" type="button" aria-label="关闭">×</button>
       </div>
       <div class="form-field">
@@ -2173,7 +1973,11 @@
       </div>
       <div class="dialog-row" style="margin-top: 16px;">
         <button class="dialog-btn subtle" data-close-modal="manualModal" type="button">取消</button>
-        <button class="dialog-btn primary" id="saveManualBtn" type="button">保存记录</button>
+        <button class="dialog-btn primary" id="saveManualBtn" type="button">保存</button>
+      </div>
+      <!-- Ultra-weakened delete entry (only visible when editing an existing record) -->
+      <div class="edit-delete-foot" id="editDeleteFoot">
+        <button class="weak-danger-link" id="deleteSingleRecordBtn" type="button">删除这条记录</button>
       </div>
     </div>
   </div>
@@ -2191,7 +1995,7 @@
       const SESSION_MS = 60 * 60 * 1000;
       const MERGE_MS = 5 * 60 * 1000;
       const GESTATION_FULL_DAYS = 280;
-      const RING_R = 101;
+      const RING_R = 107.5;
       const RING_C = 2 * Math.PI * RING_R;
 
       const SLOTS = ['morning', 'noon', 'evening'];
@@ -2206,10 +2010,10 @@
       let records = loadJSON(STORAGE_RECORDS_KEY, {});
       let settings = Object.assign(
         {
-          manualBaseline: null,
           dueDate: defaultDueDateFromWeeks(28, 0),
           musicTrack: 'lullaby',
-          reminders: { morning: '08:30', noon: '13:00', evening: '20:00' }
+          reminders: { morning: '08:30', noon: '13:00', evening: '20:00' },
+          isDemoMode: false
         },
         loadJSON(STORAGE_SETTINGS_KEY, {})
       );
@@ -2219,8 +2023,6 @@
       saveJSON(STORAGE_SETTINGS_KEY, settings);
 
       let activeSession = loadJSON(STORAGE_ACTIVE_KEY, null);
-      let userPinnedSlot = false;
-      let selectedSlot = activeSession ? activeSession.slot : guessSlot();
       let timerId = null;
       let toastId = null;
       let deferredInstallPrompt = null;
@@ -2228,6 +2030,7 @@
       let wakeLockSentinel = null;
       let latestReportDataUrl = null;
       let currentHomeIssues = [];
+      let editingTarget = null; // { dateKey, slot } when editing existing record
 
       // DOM helpers
       const $ = id => document.getElementById(id);
@@ -2239,41 +2042,36 @@
         homeAlertDock: $('homeAlertDock'),
         homeAlertChip: $('homeAlertChip'),
         homeAlertChipText: $('homeAlertChipText'),
-        slotPills: document.querySelectorAll('.slot-pill'),
 
+        orbRingSvg: $('orbRingSvg'),
         orbRingBar: $('orbRingBar'),
         mainOrbBtn: $('mainOrbBtn'),
         orbTopText: $('orbTopText'),
         orbPlayIcon: $('orbPlayIcon'),
         orbTimerText: $('orbTimerText'),
         orbSubText: $('orbSubText'),
-        todayProgressBadge: $('todayProgressBadge'),
 
         readoutEffective: $('readoutEffective'),
         readoutRaw: $('readoutRaw'),
         endSessionLink: $('endSessionLink'),
-
-        todayBar: $('todayBar'),
-        todayBarSlots: $('todayBarSlots'),
-        todayBar12h: $('todayBar12h'),
-        todayBarTag: $('todayBarTag'),
+        homeWhisperBtn: $('homeWhisperBtn'),
 
         gestWeekSlider: $('gestWeekSlider'),
         gestDaySlider: $('gestDaySlider'),
         gestWeekDisplay: $('gestWeekDisplay'),
         gestDayDisplay: $('gestDayDisplay'),
+        gestDueDateText: $('gestDueDateText'),
         gestDueDateInput: $('gestDueDateInput'),
 
         historyHeaderSub: $('historyHeaderSub'),
         timelineContainer: $('timelineContainer'),
         chartMetaText: $('chartMetaText'),
         trendChartBox: $('trendChartBox'),
-        manualBaselineInput: $('manualBaselineInput'),
 
-        pwaInstallCard: $('pwaInstallCard'),
-        pwaCardTitle: $('pwaCardTitle'),
-        pwaCardDesc: $('pwaCardDesc'),
-        pwaInstallBtn: $('pwaInstallBtn'),
+        toolsModal: $('toolsModal'),
+        menuPwaBtn: $('menuPwaBtn'),
+        menuPwaTitle: $('menuPwaTitle'),
+        menuPwaSub: $('menuPwaSub'),
 
         alertDetailModal: $('alertDetailModal'),
         alertDetailList: $('alertDetailList'),
@@ -2294,10 +2092,12 @@
 
         guideModal: $('guideModal'),
         manualModal: $('manualModal'),
+        manualModalTitle: $('manualModalTitle'),
         manualDate: $('manualDate'),
         manualSlot: $('manualSlot'),
         manualCount: $('manualCount'),
         manualNote: $('manualNote'),
+        editDeleteFoot: $('editDeleteFoot'),
         toast: $('toast')
       };
 
@@ -2653,6 +2453,15 @@
         return 'evening';
       }
 
+      // Monitoring day rolls over at 05:00 so 00:00-04:59 counts as previous day's 晚
+      function monitoringDateKey(dateObj = new Date()) {
+        return dateKeyOf(new Date(dateObj.getTime() - 5 * 3600000));
+      }
+
+      function hasAnyRecords() {
+        return Object.keys(records).some(k => SLOTS.some(s => records[k] && records[k][s]));
+      }
+
       function fmtMMSS(ms) {
         const sec = Math.max(0, Math.ceil(ms / 1000));
         const m = Math.floor(sec / 60);
@@ -2683,7 +2492,7 @@
       }
 
       // =====================================================
-      // CORE MEDICAL CALCULATIONS
+      // CORE MEDICAL CALCULATIONS (100% Automatic Baseline)
       // =====================================================
       function analyzeTaps(taps) {
         const events = [];
@@ -2718,10 +2527,7 @@
         return { filled, sum, total12h, est12h, hasLowHour };
       }
 
-      function getBaseline(excludeKey = null) {
-        if (settings.manualBaseline && settings.manualBaseline > 0) {
-          return { value: Number(settings.manualBaseline), source: 'manual', days: 0 };
-        }
+      function getAutoBaseline(excludeKey = null) {
         const vals = Object.keys(records)
           .filter(k => k !== excludeKey)
           .sort()
@@ -2729,10 +2535,9 @@
           .map(k => calcDayStats(records[k]).total12h)
           .filter(v => v !== null)
           .slice(0, 7);
-        if (vals.length < 2) return { value: null, source: 'auto', days: vals.length };
+        if (vals.length < 2) return { value: null, days: vals.length };
         return {
           value: Math.round(vals.reduce((a, b) => a + b, 0) / vals.length),
-          source: 'auto',
           days: vals.length
         };
       }
@@ -2740,7 +2545,7 @@
       function evaluateDay(dateKey) {
         const dayRec = records[dateKey];
         const stats = calcDayStats(dayRec);
-        const baseline = getBaseline(dateKey);
+        const baseline = getAutoBaseline(dateKey);
         const issues = [];
 
         if (stats.hasLowHour) {
@@ -2769,19 +2574,92 @@
               issues.push({
                 short: `胎动较平时剧增 (+${pct}%) · 查看建议`,
                 title: `胎动较平时剧增 (+${pct}%)`,
-                desc: `当日 ${stats.total12h} 次，平时约 ${baseline.value} 次（增幅 ≥ 100%），提示宫内缺氧可能，请及时来院就诊。`
+                desc: `当日 ${stats.total12h} 次，近 ${baseline.days} 天均值约 ${baseline.value} 次（增幅 ≥ 100%），提示宫内缺氧可能，请及时来院就诊。`
               });
             } else if (ratio <= 0.5) {
               const pct = Math.round((1 - ratio) * 100);
               issues.push({
                 short: `胎动较平时骤减 (-${pct}%) · 查看建议`,
                 title: `胎动较平时骤减 (-${pct}%)`,
-                desc: `当日 ${stats.total12h} 次，平时约 ${baseline.value} 次（降幅 ≥ 50%），提示宫内缺氧可能，请及时来院就诊。`
+                desc: `当日 ${stats.total12h} 次，近 ${baseline.days} 天均值约 ${baseline.value} 次（降幅 ≥ 50%），提示宫内缺氧可能，请及时来院就诊。`
               });
             }
           }
         }
         return { stats, baseline, issues };
+      }
+
+      // =====================================================
+      // DEMO MODE ISOLATION
+      // =====================================================
+      function loadDemoData() {
+        const triples = [
+          [4, 5, 4],
+          [3, 4, 5],
+          [4, 4, 4],
+          [5, 4, 5],
+          [3, 5, 4],
+          [4, 4, 5],
+          [4, 5, null]
+        ];
+        const today = parseLocalDate(monitoringDateKey());
+        records = {};
+        triples.forEach((t, idx) => {
+          const d = new Date(today);
+          d.setDate(today.getDate() - (triples.length - 1 - idx));
+          const key = dateKeyOf(d);
+          records[key] = {};
+          const hours = [8, 13, 20];
+          SLOTS.forEach((s, si) => {
+            if (t[si] === null) return;
+            const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hours[si], 15).getTime();
+            const ts = [];
+            for (let k = 0; k < t[si]; k++) ts.push(start + (k * 10 + 4) * 60000);
+            records[key][s] = {
+              count: t[si],
+              rawTaps: t[si] + 2,
+              startTs: start,
+              endTs: start + SESSION_MS,
+              durationMin: 60,
+              effectiveTimestamps: ts,
+              manual: false,
+              note: ''
+            };
+          });
+        });
+        settings.isDemoMode = true;
+        saveJSON(STORAGE_RECORDS_KEY, records);
+        saveJSON(STORAGE_SETTINGS_KEY, settings);
+        renderHome();
+        renderHistoryPage();
+        showToast('已载入 7 天演示数据，随时可清空');
+      }
+
+      function exitDemoMode(silent = false) {
+        records = {};
+        settings.isDemoMode = false;
+        saveJSON(STORAGE_RECORDS_KEY, records);
+        saveJSON(STORAGE_SETTINGS_KEY, settings);
+        renderHome();
+        renderHistoryPage();
+        if (!silent) showToast('已退出演示模式并清空示例数据');
+      }
+
+      // Guard before real recording/entry while demo mode is active
+      function guardDemoBeforeRealAction(proceedFn) {
+        if (!settings.isDemoMode) {
+          proceedFn();
+          return;
+        }
+        showConfirmDialog({
+          title: '开始真实记录',
+          desc: '当前展示的是演示数据。为避免混淆产检记录，需要先清空演示数据再开始真实记录吗？',
+          okText: '清空并开始',
+          onOk: () => {
+            exitDemoMode(true);
+            proceedFn();
+          }
+        });
       }
 
       // =====================================================
@@ -2853,8 +2731,10 @@
           manual: false,
           note: ''
         };
+        settings.isDemoMode = false;
 
         saveJSON(STORAGE_RECORDS_KEY, records);
+        saveJSON(STORAGE_SETTINGS_KEY, settings);
         activeSession = null;
         saveJSON(STORAGE_ACTIVE_KEY, null);
         stopLoop();
@@ -2906,35 +2786,35 @@
         setTimeout(() => span.remove(), 600);
       }
 
-      function handleOrbClick(e) {
+      function startNewSessionNow() {
         const now = Date.now();
-        createRipple(e);
+        const slot = guessSlot(new Date(now));
+        activeSession = {
+          dateKey: monitoringDateKey(new Date(now)),
+          slot,
+          startTs: now,
+          taps: []
+        };
+        saveJSON(STORAGE_ACTIVE_KEY, activeSession);
+        vibrate(22);
+        showToast(`已开始${SLOT_LABEL[slot]}时段 1 小时计时`);
+        renderHome();
+        startLoop();
+        requestWakeLock();
+      }
 
+      function handleOrbClick(e) {
+        createRipple(e);
         if (checkAutoComplete()) return;
 
-        if (activeSession && activeSession.slot !== selectedSlot) {
-          selectedSlot = activeSession.slot;
-          showToast(`当前正在进行${SLOT_LABEL[selectedSlot]}时段计时`);
-          renderHome();
-          return;
-        }
-
+        // Step 1: Start 1-hour session (check demo guard first)
         if (!activeSession) {
-          activeSession = {
-            dateKey: dateKeyOf(new Date(now)),
-            slot: selectedSlot,
-            startTs: now,
-            taps: []
-          };
-          saveJSON(STORAGE_ACTIVE_KEY, activeSession);
-          vibrate(22);
-          showToast(`已开始${SLOT_LABEL[selectedSlot]}时段 1 小时计时`);
-          renderHome();
-          startLoop();
-          requestWakeLock();
+          guardDemoBeforeRealAction(startNewSessionNow);
           return;
         }
 
+        // Step 2: Count movement
+        const now = Date.now();
         const before = analyzeTaps(activeSession.taps);
         activeSession.taps.push(now);
         const after = analyzeTaps(activeSession.taps);
@@ -2977,12 +2857,12 @@
           .slice(0, 14);
 
         if (keys.length === 0) {
-          showToast('暂无记录，请先记录胎动或载入演示数据');
+          showToast('暂无记录，请先记录胎动');
           return;
         }
 
         const gest = getGestationInfo();
-        const baseline = getBaseline();
+        const baseline = getAutoBaseline();
         const W = 750;
         const rowH = 54;
         const headerH = 205;
@@ -2999,9 +2879,9 @@
         c.fillRect(0, 0, W, H);
 
         const grad = c.createLinearGradient(0, 0, W, 170);
-        grad.addColorStop(0, '#FF946E');
-        grad.addColorStop(0.55, '#FF6D7E');
-        grad.addColorStop(1, '#FF5989');
+        grad.addColorStop(0, '#FF9A70');
+        grad.addColorStop(0.55, '#FF6F84');
+        grad.addColorStop(1, '#FF5C94');
         c.fillStyle = grad;
         c.fillRect(0, 0, W, 175);
 
@@ -3012,11 +2892,11 @@
         c.font = '400 21px -apple-system, "PingFang SC", sans-serif';
         c.fillStyle = 'rgba(255,255,255,0.92)';
         c.fillText(`当前孕周：${gest.weeks}周+${gest.days}天   预产期：${gest.dueDate}`, 40, 114);
-        const baseTxt = baseline.value ? `平时12h均值：约 ${baseline.value} 次` : '正常参考：单小时 ≥ 3 次，12小时 ≥ 30 次';
+        const baseTxt = baseline.value ? `近${baseline.days}天12h均值：约 ${baseline.value} 次` : '正常参考：单小时 ≥ 3 次，12小时 ≥ 30 次';
         c.fillText(`生成日期：${dateKeyOf()}   ${baseTxt}`, 40, 148);
 
         const yTable = headerH;
-        c.fillStyle = '#F7F3F4';
+        c.fillStyle = '#F7F4F5';
         c.fillRect(32, yTable, W - 64, tableHeadH);
 
         const cols = [
@@ -3063,7 +2943,7 @@
               c.fillStyle = '#B8B3B5';
               c.fillText('--', x, y + 34);
             } else {
-              c.fillStyle = val < 3 ? '#D64755' : '#2A2728';
+              c.fillStyle = val < 3 ? '#D84A5A' : '#2A2728';
               c.fillText(`${val}次`, x, y + 34);
             }
           };
@@ -3075,7 +2955,7 @@
           c.textAlign = 'center';
           c.font = '700 21px -apple-system, "PingFang SC", sans-serif';
           if (stats.total12h !== null) {
-            c.fillStyle = isAlert ? '#D64755' : '#2A2728';
+            c.fillStyle = isAlert ? '#D84A5A' : '#2A2728';
             c.fillText(`${stats.total12h}次`, 545, y + 34);
           } else {
             c.fillStyle = '#8F8A8C';
@@ -3085,7 +2965,7 @@
 
           c.font = '600 18px -apple-system, "PingFang SC", sans-serif';
           if (isAlert) {
-            c.fillStyle = '#D64755';
+            c.fillStyle = '#D84A5A';
             c.fillText('需关注', 660, y + 34);
           } else if (stats.total12h !== null) {
             c.fillStyle = '#469070';
@@ -3180,38 +3060,15 @@
 
       function renderHome() {
         const now = Date.now();
-        const todayKey = dateKeyOf();
+        const todayKey = monitoringDateKey();
         const todayRec = records[todayKey] || {};
         const gest = getGestationInfo();
-
-        if (!activeSession && !userPinnedSlot) {
-          selectedSlot = guessSlot();
-        }
+        const currentSlot = activeSession ? activeSession.slot : guessSlot();
 
         els.homeGestationText.textContent = `孕周${gest.weeks}+${gest.days}天，预产期是${gest.dueDate}`;
 
-        els.slotPills.forEach(pill => {
-          const s = pill.dataset.slot;
-          const isRunning = activeSession && activeSession.slot === s;
-          const item = todayRec[s];
-          const isDone = Boolean(item) && !isRunning;
-          const isLow = isDone && item.count < 3;
-
-          pill.classList.toggle('active', selectedSlot === s);
-          pill.classList.toggle('running', Boolean(isRunning));
-          pill.classList.toggle('done', isDone && !isLow);
-          pill.classList.toggle('low', isLow);
-        });
-
         const { stats, issues } = evaluateDay(todayKey);
         currentHomeIssues = issues;
-
-        if (stats.filled > 0) {
-          els.todayProgressBadge.textContent = `${stats.filled}/3`;
-          els.todayProgressBadge.classList.add('show');
-        } else {
-          els.todayProgressBadge.classList.remove('show');
-        }
 
         if (issues.length > 0) {
           els.homeAlertDock.classList.add('show');
@@ -3220,43 +3077,41 @@
           els.homeAlertDock.classList.remove('show');
         }
 
-        const mTxt = todayRec.morning ? `<strong>${todayRec.morning.count}</strong>` : '--';
-        const nTxt = todayRec.noon ? `<strong>${todayRec.noon.count}</strong>` : '--';
-        const eTxt = todayRec.evening ? `<strong>${todayRec.evening.count}</strong>` : '--';
-        els.todayBarSlots.innerHTML = `今日：早 ${mTxt} · 中 ${nTxt} · 晚 ${eTxt}`;
-
-        if (stats.total12h !== null) {
-          els.todayBar12h.textContent = `12h ${stats.total12h}次`;
-          if (issues.length > 0) {
-            els.todayBarTag.textContent = '需关注';
-            els.todayBarTag.className = 'status-tag tag-danger';
-          } else {
-            els.todayBarTag.textContent = '正常';
-            els.todayBarTag.className = 'status-tag tag-ok';
-          }
-        } else if (stats.filled > 0) {
-          els.todayBar12h.textContent = `12h 约${stats.est12h}次`;
-          els.todayBarTag.textContent = stats.est12h >= 30 ? '暂估正常' : '暂估偏低';
-          els.todayBarTag.className = stats.est12h >= 30 ? 'status-tag tag-warn' : 'status-tag tag-danger';
+        // Bottom borderless ultra-faint single line
+        if (settings.isDemoMode && hasAnyRecords()) {
+          els.homeWhisperBtn.dataset.action = 'exit-demo';
+          els.homeWhisperBtn.innerHTML = '当前为演示数据 · <span class="whisper-em">退出并清空</span>';
+        } else if (!hasAnyRecords()) {
+          els.homeWhisperBtn.dataset.action = 'load-demo';
+          els.homeWhisperBtn.innerHTML = '初次使用？<span class="whisper-em">载入演示数据体验</span>';
+        } else if (stats.filled === 0) {
+          els.homeWhisperBtn.dataset.action = 'history';
+          els.homeWhisperBtn.textContent = `今日暂未记录 · 当前${SLOT_LABEL[currentSlot]}时段`;
+        } else if (stats.total12h !== null) {
+          els.homeWhisperBtn.dataset.action = 'history';
+          els.homeWhisperBtn.textContent = `今日已完成 3/3 · 12小时 ${stats.total12h} 次`;
         } else {
-          els.todayBar12h.textContent = '12h --';
-          els.todayBarTag.textContent = '待监测';
-          els.todayBarTag.className = 'status-tag tag-muted';
+          els.homeWhisperBtn.dataset.action = 'history';
+          const doneParts = SLOTS
+            .filter(s => todayRec[s])
+            .map(s => `${SLOT_LABEL[s]} ${todayRec[s].count} 次`);
+          els.homeWhisperBtn.textContent = `今日已测 ${stats.filled}/3 · ${doneParts.join(' · ')}`;
         }
 
-        const isRunningThis = activeSession && activeSession.slot === selectedSlot;
-        if (!isRunningThis) {
+        // Center Orb & Readout
+        if (!activeSession) {
+          els.orbRingSvg.classList.remove('visible');
           els.orbRingBar.style.strokeDashoffset = RING_C;
           els.orbRingBar.classList.remove('cooldown');
           els.mainOrbBtn.classList.remove('cooldown');
 
-          const existing = todayRec[selectedSlot];
+          const existing = todayRec[currentSlot];
           els.orbTopText.textContent = existing ? '重新计数' : '开始计数';
           els.orbPlayIcon.style.display = 'block';
           els.orbTimerText.style.display = 'none';
           els.orbSubText.textContent = existing
-            ? `今日${SLOT_LABEL[selectedSlot]}时段已录 ${existing.count} 次`
-            : '5分钟内点击算1次';
+            ? `今日${SLOT_LABEL[currentSlot]}时段已录 ${existing.count} 次`
+            : `${SLOT_LABEL[currentSlot]} · 5分钟内点击算1次`;
 
           els.readoutEffective.textContent = existing ? existing.count : '0';
           els.readoutRaw.textContent = existing && existing.rawTaps != null ? existing.rawTaps : (existing ? existing.count : '0');
@@ -3272,6 +3127,7 @@
         const cooldownLeft = lastEff ? Math.max(0, MERGE_MS - (now - lastEff)) : 0;
         const inCooldown = cooldownLeft > 0;
 
+        els.orbRingSvg.classList.add('visible');
         els.orbRingBar.style.strokeDashoffset = RING_C * (1 - progress);
         els.orbRingBar.classList.toggle('cooldown', inCooldown);
         els.mainOrbBtn.classList.toggle('cooldown', inCooldown);
@@ -3295,7 +3151,7 @@
         const max = Number(slider.max);
         const val = Number(slider.value);
         const pct = ((val - min) / (max - min)) * 100;
-        slider.style.background = `linear-gradient(to right, #FF7B73 0%, #FF7B73 ${pct}%, #E2E0E1 ${pct}%, #E2E0E1 100%)`;
+        slider.style.background = `linear-gradient(to right, #FF7B7E 0%, #FF7B7E ${pct}%, #E6E3E4 ${pct}%, #E6E3E4 100%)`;
       }
 
       function syncGestationForm() {
@@ -3305,6 +3161,7 @@
         els.gestWeekDisplay.textContent = els.gestWeekSlider.value;
         els.gestDayDisplay.textContent = `+${els.gestDaySlider.value}`;
         els.gestDueDateInput.value = g.dueDate;
+        els.gestDueDateText.textContent = g.dueDate;
         updateSliderTrackFill(els.gestWeekSlider);
         updateSliderTrackFill(els.gestDaySlider);
       }
@@ -3312,9 +3169,11 @@
       function onGestSliderInput() {
         const w = Number(els.gestWeekSlider.value);
         const d = Number(els.gestDaySlider.value);
+        const due = defaultDueDateFromWeeks(w, d);
         els.gestWeekDisplay.textContent = w;
         els.gestDayDisplay.textContent = `+${d}`;
-        els.gestDueDateInput.value = defaultDueDateFromWeeks(w, d);
+        els.gestDueDateInput.value = due;
+        els.gestDueDateText.textContent = due;
         updateSliderTrackFill(els.gestWeekSlider);
         updateSliderTrackFill(els.gestDaySlider);
       }
@@ -3327,6 +3186,7 @@
         els.gestDaySlider.value = g.days;
         els.gestWeekDisplay.textContent = els.gestWeekSlider.value;
         els.gestDayDisplay.textContent = `+${els.gestDaySlider.value}`;
+        els.gestDueDateText.textContent = val;
         updateSliderTrackFill(els.gestWeekSlider);
         updateSliderTrackFill(els.gestDaySlider);
       }
@@ -3342,22 +3202,21 @@
         showToast(`已更新为孕${g.weeks}+${g.days}天`);
       }
 
-      // Page 3: History Timeline & Trends
+      // Page 3: Sparse Timeline & Scrollbar-free Trend
       function renderHistoryPage() {
         const gest = getGestationInfo();
         let totalSessions = 0;
         Object.values(records).forEach(day => {
           SLOTS.forEach(s => { if (day && day[s]) totalSessions++; });
         });
-        const baseline = getBaseline();
-        els.historyHeaderSub.textContent = baseline.value
-          ? `孕周${gest.weeks}+${gest.days}天，已记录${totalSessions}次 · 12h均值${baseline.value}次`
-          : `孕周${gest.weeks}+${gest.days}天，已成功记录${totalSessions}次`;
+        els.historyHeaderSub.textContent = `孕周${gest.weeks}+${gest.days}天，已成功记录${totalSessions}次`;
 
-        els.manualBaselineInput.value = settings.manualBaseline || '';
         renderTimeline();
         renderTrendChart();
-        updatePwaCard();
+        const demoFoot = $('historyDemoFoot');
+        if (demoFoot) {
+          demoFoot.style.display = (settings.isDemoMode && hasAnyRecords()) ? 'block' : 'none';
+        }
       }
 
       function escapeHtml(str) {
@@ -3376,8 +3235,11 @@
           els.timelineContainer.innerHTML = `
             <div class="empty-block">
               还没有胎动记录<br/>
-              返回主页开始一次 1 小时计数，或切到「趋势与工具」载入演示数据体验。
+              返回主页开始一次 1 小时计数，或点击右上角补录<br/>
+              <button class="empty-demo-link" id="emptyLoadDemoBtn" type="button">载入演示数据预览</button>
             </div>`;
+          const btn = $('emptyLoadDemoBtn');
+          if (btn) btn.addEventListener('click', loadDemoData);
           return;
         }
 
@@ -3392,32 +3254,17 @@
             const txt = isAlert ? '需关注' : '正常';
             headSummary = `12小时总数 ${stats.total12h} 次 <span class="status-tag ${cls}">${txt}</span>`;
           } else {
-            headSummary = `当日已测 ${stats.filled}/3 次 <span class="status-tag tag-muted">暂估 ${stats.est12h} 次</span>`;
+            headSummary = `已测 ${stats.filled}/3 次 <span class="status-tag tag-muted">暂估 ${stats.est12h} 次</span>`;
           }
 
           const checkIcon = isAlert
             ? `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="12" y1="6" x2="12" y2="13"/><circle cx="12" cy="17.5" r="1" fill="currentColor" stroke="none"/></svg>`
             : `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
 
-          const slotRowsHtml = SLOTS.map(s => {
+          // Render ONLY recorded slots (keep timeline sparse and clean)
+          const recordedSlots = SLOTS.filter(s => rec[s]);
+          const slotRowsHtml = recordedSlots.map(s => {
             const item = rec[s];
-            if (!item) {
-              return `
-                <div class="tl-row">
-                  <div class="tl-left tabular" style="color:var(--text-muted);">${SLOT_LABEL[s]} · 未测</div>
-                  <div class="tl-axis">
-                    <span class="tl-node-minor empty"></span>
-                    <span class="tl-line"></span>
-                  </div>
-                  <div class="tl-right">
-                    <div class="tl-slot-line">
-                      <span style="color:var(--text-muted);">暂未记录</span>
-                      <button class="tl-mini-btn" data-edit="${dateKey}|${s}" type="button">补录</button>
-                    </div>
-                  </div>
-                </div>`;
-            }
-
             const timeLabel = item.manual
               ? `${SLOT_LABEL[s]} · 补录`
               : fmtClock(item.startTs, true);
@@ -3434,7 +3281,7 @@
             }
 
             return `
-              <div class="tl-row">
+              <div class="tl-row clickable" data-edit="${dateKey}|${s}" role="button" tabindex="0">
                 <div class="tl-left tabular">${timeLabel}</div>
                 <div class="tl-axis">
                   <span class="tl-node-minor"></span>
@@ -3443,7 +3290,7 @@
                 <div class="tl-right">
                   <div class="tl-slot-line">
                     <span>记录胎动 <strong class="tabular">${item.count}</strong> 次${lowTag}</span>
-                    <button class="tl-mini-btn" data-edit="${dateKey}|${s}" type="button">修改</button>
+                    <svg class="tl-slot-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                   </div>
                   ${subParts.length ? `<div class="tl-slot-meta tabular">${subParts.join('<br/>')}</div>` : ''}
                 </div>
@@ -3468,47 +3315,25 @@
                 </div>
               </div>
               ${slotRowsHtml}
-              <div class="tl-day-footer">
-                <button class="text-danger-btn" data-del-day="${dateKey}" type="button">删除当日</button>
-              </div>
             </div>`;
         }).join('');
 
-        els.timelineContainer.querySelectorAll('[data-edit]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const [dateKey, slot] = btn.dataset.edit.split('|');
-            openManualModal(dateKey, slot);
-          });
-        });
-
-        els.timelineContainer.querySelectorAll('[data-del-day]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const k = btn.dataset.delDay;
-            showConfirmDialog({
-              title: '删除当日记录',
-              desc: `确定删除 ${k} 的全部胎动记录吗？删除后无法恢复。`,
-              okText: '删除',
-              danger: true,
-              onOk: () => {
-                delete records[k];
-                saveJSON(STORAGE_RECORDS_KEY, records);
-                renderHistoryPage();
-                renderHome();
-                showToast(`已删除 ${k} 记录`);
-              }
-            });
+        els.timelineContainer.querySelectorAll('[data-edit]').forEach(row => {
+          row.addEventListener('click', () => {
+            const [dateKey, slot] = row.dataset.edit.split('|');
+            openEditModal(dateKey, slot, true);
           });
         });
       }
 
       function renderTrendChart() {
-        const baseline = getBaseline();
+        const baseline = getAutoBaseline();
         els.chartMetaText.textContent = baseline.value
-          ? `正常 ≥ 30 次 · 均值 ${baseline.value} 次`
+          ? `近${baseline.days}天均值 ${baseline.value} 次`
           : '正常值 ≥ 30 次';
 
         const days = [];
-        const today = new Date();
+        const today = parseLocalDate(monitoringDateKey());
         for (let i = 13; i >= 0; i--) {
           const d = new Date(today);
           d.setDate(today.getDate() - i);
@@ -3523,15 +3348,16 @@
         }
 
         if (!days.some(d => d.val !== null)) {
-          els.trendChartBox.innerHTML = '<div class="empty-block">完成早、中、晚三次记录后<br/>自动生成 12 小时胎动趋势图</div>';
+          els.trendChartBox.innerHTML = '<div class="empty-block" style="padding:32px 10px;">完成早、中、晚三次记录后<br/>自动生成近 14 天趋势图</div>';
           return;
         }
 
-        const W = 400, H = 176, padL = 32, padR = 14, padT = 18, padB = 26;
+        // Responsive SVG without any min-width or scrollbar
+        const W = 340, H = 166, padL = 28, padR = 12, padT = 18, padB = 24;
         const plotW = W - padL - padR;
         const plotH = H - padT - padB;
         const vals = days.map(d => d.val).filter(v => v !== null);
-        const yMax = Math.ceil((Math.max(60, ...vals, baseline.value ? baseline.value * 1.4 : 60) + 10) / 10) * 10;
+        const yMax = Math.ceil((Math.max(60, ...vals, baseline.value ? baseline.value * 1.35 : 60) + 10) / 10) * 10;
 
         const xAt = i => padL + (i / (days.length - 1)) * plotW;
         const yAt = v => padT + plotH - (v / yMax) * plotH;
@@ -3541,46 +3367,130 @@
         const pathD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
         const ticks = [0, 30, Math.round(yMax / 2), yMax].filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b);
 
-        let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;min-width:290px;">`;
-        svg += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${Math.max(0, y30 - padT)}" fill="#469070" fill-opacity="0.045"/>`;
+        let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;height:auto;">`;
+        svg += `<rect x="${padL}" y="${padT}" width="${plotW}" height="${Math.max(0, y30 - padT)}" fill="#469070" fill-opacity="0.04"/>`;
 
         ticks.forEach(t => {
           const y = yAt(t);
           const is30 = t === 30;
-          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${is30 ? '#469070' : '#EAE6E7'}" stroke-width="${is30 ? 1.3 : 1}" stroke-dasharray="${is30 ? '4 4' : ''}" opacity="0.8"/>`;
-          svg += `<text x="${padL - 6}" y="${y + 3.5}" text-anchor="end" font-size="10" fill="${is30 ? '#469070' : '#A6A1A3'}" font-weight="${is30 ? 700 : 500}">${t}</text>`;
+          svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${is30 ? '#469070' : '#EFEBED'}" stroke-width="${is30 ? 1.2 : 1}" stroke-dasharray="${is30 ? '4 4' : ''}" opacity="0.85"/>`;
+          svg += `<text x="${padL - 5}" y="${y + 3.5}" text-anchor="end" font-size="9.5" fill="${is30 ? '#469070' : '#ABA5A8'}" font-weight="${is30 ? 700 : 500}">${t}</text>`;
         });
 
-        if (baseline.value && baseline.value <= yMax) {
-          const yb = yAt(baseline.value);
-          svg += `<line x1="${padL}" y1="${yb}" x2="${W - padR}" y2="${yb}" stroke="#D0822E" stroke-width="1.2" stroke-dasharray="2 3" opacity="0.7"/>`;
-        }
-
         if (pts.length > 1) {
-          svg += `<path d="${pathD}" fill="none" stroke="#FF6B80" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+          svg += `<path d="${pathD}" fill="none" stroke="#FF6F84" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
         }
 
         pts.forEach(p => {
           if (p.isAlert) {
-            svg += `<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#D64755" stroke="#FFFFFF" stroke-width="1.6"/>`;
-            svg += `<text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="#D64755">${p.val}</text>`;
+            svg += `<circle cx="${p.x}" cy="${p.y}" r="4.2" fill="#D84A5A" stroke="#FFFFFF" stroke-width="1.5"/>`;
+            svg += `<text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#D84A5A">${p.val}</text>`;
           } else {
-            svg += `<circle cx="${p.x}" cy="${p.y}" r="4" fill="#FFFFFF" stroke="#FF6B80" stroke-width="2.3"/>`;
-            svg += `<text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="10" font-weight="700" fill="#FF6B80">${p.val}</text>`;
+            svg += `<circle cx="${p.x}" cy="${p.y}" r="3.8" fill="#FFFFFF" stroke="#FF6F84" stroke-width="2.2"/>`;
+            svg += `<text x="${p.x}" y="${p.y - 8}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FF6F84">${p.val}</text>`;
           }
         });
 
-        days.forEach((d, i) => {
-          if (i % 2 === 0 || i === days.length - 1) {
-            svg += `<text x="${xAt(i)}" y="${H - 6}" text-anchor="middle" font-size="9.5" fill="#9E989A">${d.label}</text>`;
-          }
+        // 5 clean evenly spaced X-axis ticks (indices 0, 3, 6, 9, 13)
+        [0, 3, 6, 9, 13].forEach(idx => {
+          const anchor = idx === 0 ? 'start' : (idx === 13 ? 'end' : 'middle');
+          svg += `<text x="${xAt(idx)}" y="${H - 5}" text-anchor="${anchor}" font-size="9.5" fill="#A6A1A3">${days[idx].label}</text>`;
         });
 
         svg += '</svg>';
         els.trendChartBox.innerHTML = svg;
       }
 
-      // PWA Install & Service Worker
+      // =====================================================
+      // MANUAL / EDIT / DELETE SINGLE RECORD MODAL
+      // =====================================================
+      function openEditModal(dateKey = monitoringDateKey(), slot = guessSlot(), isExisting = false) {
+        const doOpen = () => {
+          const existing = records[dateKey] && records[dateKey][slot];
+          const editMode = Boolean(isExisting && existing);
+          editingTarget = editMode ? { dateKey, slot } : null;
+
+          els.manualModalTitle.textContent = editMode ? '修改胎动记录' : '补录胎动';
+          els.manualDate.value = dateKey;
+          els.manualSlot.value = slot;
+          els.manualDate.disabled = editMode;
+          els.manualSlot.disabled = editMode;
+          els.manualCount.value = existing ? existing.count : 4;
+          els.manualNote.value = existing && existing.note ? existing.note : '';
+          els.editDeleteFoot.classList.toggle('show', editMode);
+          openModal('manualModal');
+        };
+
+        if (!isExisting && settings.isDemoMode) {
+          guardDemoBeforeRealAction(doOpen);
+        } else {
+          doOpen();
+        }
+      }
+
+      function saveManualRecord() {
+        const dateKey = els.manualDate.value;
+        const slot = els.manualSlot.value;
+        const count = parseInt(els.manualCount.value, 10);
+        const note = els.manualNote.value.trim();
+
+        if (!dateKey || isNaN(count) || count < 0 || count > 120) {
+          showToast('请输入有效的日期和次数');
+          return;
+        }
+        if (!records[dateKey]) records[dateKey] = {};
+        const prev = records[dateKey][slot];
+        records[dateKey][slot] = prev && editingTarget
+          ? Object.assign({}, prev, { count, note })
+          : {
+              count,
+              rawTaps: count,
+              startTs: null,
+              endTs: null,
+              durationMin: 60,
+              effectiveTimestamps: [],
+              manual: true,
+              note
+            };
+        settings.isDemoMode = false;
+        saveJSON(STORAGE_RECORDS_KEY, records);
+        saveJSON(STORAGE_SETTINGS_KEY, settings);
+        editingTarget = null;
+        closeModal('manualModal');
+        renderHome();
+        renderHistoryPage();
+        showToast(`已保存 ${dateKey} ${SLOT_LABEL[slot]}时段：${count} 次`);
+      }
+
+      function requestDeleteEditingRecord() {
+        if (!editingTarget) return;
+        const { dateKey, slot } = editingTarget;
+        closeModal('manualModal');
+        showConfirmDialog({
+          title: '删除这条记录',
+          desc: `确定删除 ${dateKey} ${SLOT_LABEL[slot]}时段的胎动记录吗？删除后无法恢复。`,
+          okText: '确认删除',
+          danger: true,
+          onOk: () => {
+            if (records[dateKey] && records[dateKey][slot]) {
+              delete records[dateKey][slot];
+              if (!SLOTS.some(s => records[dateKey][s])) {
+                delete records[dateKey];
+              }
+              if (!hasAnyRecords()) settings.isDemoMode = false;
+              saveJSON(STORAGE_RECORDS_KEY, records);
+              saveJSON(STORAGE_SETTINGS_KEY, settings);
+              renderHome();
+              renderHistoryPage();
+              showToast('已删除该条记录');
+            }
+          }
+        });
+      }
+
+      // =====================================================
+      // PWA INSTALL & SERVICE WORKER
+      // =====================================================
       function isStandalone() {
         return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       }
@@ -3589,46 +3499,34 @@
         return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
       }
 
-      function updatePwaCard() {
+      function updatePwaMenuOption() {
         if (isStandalone()) {
-          els.pwaInstallCard.style.display = 'none';
+          els.menuPwaBtn.style.display = 'none';
           return;
         }
         if (deferredInstallPrompt) {
-          els.pwaInstallCard.style.display = 'flex';
-          els.pwaCardTitle.textContent = '安装「计胎动」到桌面';
-          els.pwaCardDesc.textContent = '支持完全离线使用，全屏运行更顺手';
-          els.pwaInstallBtn.style.display = 'inline-block';
+          els.menuPwaBtn.style.display = 'flex';
+          els.menuPwaTitle.textContent = '安装到手机桌面';
+          els.menuPwaSub.textContent = '一键离线全屏运行';
         } else if (isIOS()) {
-          els.pwaInstallCard.style.display = 'flex';
-          els.pwaCardTitle.textContent = '添加到主屏幕（iOS）';
-          els.pwaCardDesc.textContent = '在 Safari 点击底部分享按钮 → 选择「添加到主屏幕」即可离线全屏使用';
-          els.pwaInstallBtn.style.display = 'none';
+          els.menuPwaBtn.style.display = 'flex';
+          els.menuPwaTitle.textContent = '添加到主屏幕';
+          els.menuPwaSub.textContent = 'Safari 分享菜单';
         } else {
-          els.pwaInstallCard.style.display = 'none';
+          els.menuPwaBtn.style.display = 'none';
         }
       }
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
-        updatePwaCard();
+        updatePwaMenuOption();
       });
 
       window.addEventListener('appinstalled', () => {
         deferredInstallPrompt = null;
-        updatePwaCard();
+        updatePwaMenuOption();
         showToast('已安装到桌面，可离线使用');
-      });
-
-      els.pwaInstallBtn.addEventListener('click', async () => {
-        if (!deferredInstallPrompt) return;
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        if (choice.outcome === 'accepted') {
-          deferredInstallPrompt = null;
-          updatePwaCard();
-        }
       });
 
       function registerServiceWorker() {
@@ -3651,98 +3549,9 @@
         });
       }
 
-      // Manual Record Modal
-      function openManualModal(dateKey = dateKeyOf(), slot = selectedSlot) {
-        els.manualDate.value = dateKey;
-        els.manualSlot.value = slot;
-        const existing = records[dateKey] && records[dateKey][slot];
-        els.manualCount.value = existing ? existing.count : 4;
-        els.manualNote.value = existing && existing.note ? existing.note : '';
-        openModal('manualModal');
-      }
-
-      function saveManualRecord() {
-        const dateKey = els.manualDate.value;
-        const slot = els.manualSlot.value;
-        const count = parseInt(els.manualCount.value, 10);
-        const note = els.manualNote.value.trim();
-
-        if (!dateKey || isNaN(count) || count < 0 || count > 120) {
-          showToast('请输入有效的日期和次数');
-          return;
-        }
-        if (!records[dateKey]) records[dateKey] = {};
-        records[dateKey][slot] = {
-          count,
-          rawTaps: count,
-          startTs: null,
-          endTs: null,
-          durationMin: 60,
-          effectiveTimestamps: [],
-          manual: true,
-          note
-        };
-        saveJSON(STORAGE_RECORDS_KEY, records);
-        closeModal('manualModal');
-        renderHome();
-        renderHistoryPage();
-        showToast(`已保存 ${dateKey} ${SLOT_LABEL[slot]}时段：${count} 次`);
-      }
-
-      // Data Tools
-      function doLoadDemoData() {
-        const triples = [
-          [4, 5, 4],
-          [3, 4, 5],
-          [4, 4, 4],
-          [5, 4, 5],
-          [3, 5, 4],
-          [4, 4, 5],
-          [4, 5, null]
-        ];
-        const today = new Date();
-        triples.forEach((t, idx) => {
-          const d = new Date(today);
-          d.setDate(today.getDate() - (triples.length - 1 - idx));
-          const key = dateKeyOf(d);
-          records[key] = {};
-          const hours = [8, 13, 20];
-          SLOTS.forEach((s, si) => {
-            if (t[si] === null) return;
-            const start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hours[si], 15).getTime();
-            const ts = [];
-            for (let k = 0; k < t[si]; k++) ts.push(start + (k * 10 + 4) * 60000);
-            records[key][s] = {
-              count: t[si],
-              rawTaps: t[si] + 2,
-              startTs: start,
-              endTs: start + SESSION_MS,
-              durationMin: 60,
-              effectiveTimestamps: ts,
-              manual: false,
-              note: ''
-            };
-          });
-        });
-        saveJSON(STORAGE_RECORDS_KEY, records);
-        renderHome();
-        renderHistoryPage();
-        showToast('已载入 7 天演示数据');
-      }
-
-      function loadDemoData() {
-        if (Object.keys(records).length > 0) {
-          showConfirmDialog({
-            title: '载入演示数据',
-            desc: '将载入近 7 天示例记录，并覆盖对应日期的现有数据，确定继续吗？',
-            okText: '载入',
-            onOk: doLoadDemoData
-          });
-        } else {
-          doLoadDemoData();
-        }
-      }
-
+      // =====================================================
+      // DATA EXPORT / IMPORT
+      // =====================================================
       function downloadFile(filename, content, mime) {
         const blob = new Blob([content], { type: mime });
         const url = URL.createObjectURL(blob);
@@ -3777,7 +3586,7 @@
       }
 
       function exportJSON() {
-        const payload = { version: 4, exportedAt: new Date().toISOString(), settings, records };
+        const payload = { version: 5, exportedAt: new Date().toISOString(), settings, records };
         downloadFile(`胎动备份_${dateKeyOf()}.json`, JSON.stringify(payload, null, 2), 'application/json');
         showToast('JSON 备份已下载');
       }
@@ -3791,7 +3600,8 @@
             const data = JSON.parse(reader.result);
             if (!data || typeof data.records !== 'object') throw new Error('bad');
             records = Object.assign({}, records, data.records);
-            if (data.settings) settings = Object.assign({}, settings, data.settings);
+            if (data.settings) settings = Object.assign({}, settings, data.settings, { isDemoMode: false });
+            else settings.isDemoMode = false;
             saveJSON(STORAGE_RECORDS_KEY, records);
             saveJSON(STORAGE_SETTINGS_KEY, settings);
             renderHome();
@@ -3833,16 +3643,82 @@
         });
       });
 
-      els.slotPills.forEach(pill => {
-        pill.addEventListener('click', () => {
-          const target = pill.dataset.slot;
-          if (activeSession && activeSession.slot !== target) {
-            showToast(`${SLOT_LABEL[activeSession.slot]}时段正在计时中`);
-            return;
+      $('openToolsBtn').addEventListener('click', () => {
+        updatePwaMenuOption();
+        openModal('toolsModal');
+      });
+
+      $('menuReportBtn').addEventListener('click', () => {
+        closeModal('toolsModal');
+        generateReportCardImage();
+      });
+
+      $('trendReportBtn').addEventListener('click', generateReportCardImage);
+
+      $('menuReminderBtn').addEventListener('click', () => {
+        closeModal('toolsModal');
+        els.remMorning.value = settings.reminders.morning || '08:30';
+        els.remNoon.value = settings.reminders.noon || '13:00';
+        els.remEvening.value = settings.reminders.evening || '20:00';
+        openModal('reminderModal');
+      });
+
+      $('menuCsvBtn').addEventListener('click', () => {
+        closeModal('toolsModal');
+        exportCSV();
+      });
+
+      $('menuBackupBtn').addEventListener('click', () => {
+        closeModal('toolsModal');
+        exportJSON();
+      });
+
+      $('menuRestoreBtn').addEventListener('click', () => {
+        closeModal('toolsModal');
+        $('importFileInput').click();
+      });
+
+      $('importFileInput').addEventListener('change', importJSON);
+
+      els.menuPwaBtn.addEventListener('click', async () => {
+        closeModal('toolsModal');
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice.outcome === 'accepted') {
+            deferredInstallPrompt = null;
+            updatePwaMenuOption();
           }
-          userPinnedSlot = true;
-          selectedSlot = target;
-          renderHome();
+        } else if (isIOS()) {
+          showConfirmDialog({
+            title: '添加到主屏幕',
+            desc: '请在 Safari 底部点击「分享」按钮，然后选择「添加到主屏幕」，即可像原生 App 一样离线全屏使用。',
+            okText: '知道了',
+            onOk: null
+          });
+        }
+      });
+
+      $('menuClearBtn').addEventListener('click', () => {
+        closeModal('toolsModal');
+        showConfirmDialog({
+          title: '清空全部记录',
+          desc: '确定清空所有胎动监测记录吗？清空后无法恢复，建议先备份 JSON。',
+          okText: '确认清空',
+          danger: true,
+          onOk: () => {
+            records = {};
+            activeSession = null;
+            settings.isDemoMode = false;
+            saveJSON(STORAGE_RECORDS_KEY, records);
+            saveJSON(STORAGE_ACTIVE_KEY, null);
+            saveJSON(STORAGE_SETTINGS_KEY, settings);
+            stopLoop();
+            releaseWakeLock();
+            renderHome();
+            renderHistoryPage();
+            showToast('已清空所有记录');
+          }
         });
       });
 
@@ -3850,6 +3726,13 @@
       els.endSessionLink.addEventListener('click', openEndSessionModal);
       $('earlySaveBtn').addEventListener('click', () => finalizeSession(false));
       $('discardSessionBtn').addEventListener('click', discardSession);
+
+      els.homeWhisperBtn.addEventListener('click', () => {
+        const action = els.homeWhisperBtn.dataset.action;
+        if (action === 'load-demo') loadDemoData();
+        else if (action === 'exit-demo') exitDemoMode(false);
+        else showPage('page-history');
+      });
 
       $('confirmCancelBtn').addEventListener('click', () => {
         confirmHandler = null;
@@ -3870,7 +3753,6 @@
 
       $('goGestationBtn').addEventListener('click', () => showPage('page-gestation'));
       $('goHistoryBtn').addEventListener('click', () => showPage('page-history'));
-      els.todayBar.addEventListener('click', () => showPage('page-history'));
 
       document.querySelectorAll('[data-back-home]').forEach(btn => {
         btn.addEventListener('click', () => showPage('page-home'));
@@ -3885,20 +3767,27 @@
       });
 
       [
-        els.alertDetailModal, els.musicModal, els.reportModal, els.reminderModal,
-        els.endSessionModal, els.confirmModal, els.guideModal, els.manualModal
+        els.toolsModal, els.alertDetailModal, els.musicModal, els.reportModal,
+        els.reminderModal, els.endSessionModal, els.confirmModal, els.guideModal, els.manualModal
       ].forEach(mask => {
         mask.addEventListener('click', e => {
           if (e.target === mask) closeModal(mask.id);
         });
       });
 
-      $('historyManualBtn').addEventListener('click', () => openManualModal());
+      $('historyManualBtn').addEventListener('click', () => openEditModal(monitoringDateKey(), guessSlot(), false));
       $('saveManualBtn').addEventListener('click', saveManualRecord);
+      $('deleteSingleRecordBtn').addEventListener('click', requestDeleteEditingRecord);
 
       els.gestWeekSlider.addEventListener('input', onGestSliderInput);
       els.gestDaySlider.addEventListener('input', onGestSliderInput);
       els.gestDueDateInput.addEventListener('change', onDueDateDirectChange);
+      els.gestDueDateInput.addEventListener('click', () => {
+        if (typeof els.gestDueDateInput.showPicker === 'function') {
+          try { els.gestDueDateInput.showPicker(); } catch (e) {}
+        }
+      });
+      $('historyExitDemoBtn').addEventListener('click', () => exitDemoMode(false));
       $('confirmGestationBtn').addEventListener('click', saveGestation);
 
       document.querySelectorAll('.seg-tab').forEach(tab => {
@@ -3906,23 +3795,10 @@
           const target = tab.dataset.htab;
           document.querySelectorAll('.seg-tab').forEach(t => t.classList.toggle('active', t === tab));
           document.querySelectorAll('.sub-panel').forEach(p => p.classList.toggle('active', p.id === `htab-${target}`));
-          if (target === 'trends') {
-            renderTrendChart();
-            updatePwaCard();
-          }
+          if (target === 'trends') renderTrendChart();
         });
       });
 
-      els.manualBaselineInput.addEventListener('change', () => {
-        const val = parseInt(els.manualBaselineInput.value, 10);
-        settings.manualBaseline = (!isNaN(val) && val >= 10 && val <= 200) ? val : null;
-        saveJSON(STORAGE_SETTINGS_KEY, settings);
-        renderHome();
-        renderHistoryPage();
-        showToast(settings.manualBaseline ? `平时基准已设为 ${settings.manualBaseline} 次/12h` : '已恢复自动计算基准');
-      });
-
-      $('genReportBtn').addEventListener('click', generateReportCardImage);
       $('downloadReportBtn').addEventListener('click', () => {
         if (!latestReportDataUrl) return;
         const a = document.createElement('a');
@@ -3934,42 +3810,10 @@
         showToast('汇总图已保存');
       });
 
-      $('openReminderBtn').addEventListener('click', () => {
-        els.remMorning.value = settings.reminders.morning || '08:30';
-        els.remNoon.value = settings.reminders.noon || '13:00';
-        els.remEvening.value = settings.reminders.evening || '20:00';
-        openModal('reminderModal');
-      });
       $('exportIcsBtn').addEventListener('click', exportReminderICS);
-
-      $('loadDemoBtn').addEventListener('click', loadDemoData);
-      $('exportCsvBtn').addEventListener('click', exportCSV);
-      $('exportJsonBtn').addEventListener('click', exportJSON);
-      $('importJsonBtn').addEventListener('click', () => $('importFileInput').click());
-      $('importFileInput').addEventListener('change', importJSON);
-      $('clearAllBtn').addEventListener('click', () => {
-        showConfirmDialog({
-          title: '清空全部记录',
-          desc: '确定清空所有胎动监测记录吗？清空后无法恢复，建议先备份 JSON。',
-          okText: '确认清空',
-          danger: true,
-          onOk: () => {
-            records = {};
-            activeSession = null;
-            saveJSON(STORAGE_RECORDS_KEY, records);
-            saveJSON(STORAGE_ACTIVE_KEY, null);
-            stopLoop();
-            releaseWakeLock();
-            renderHome();
-            renderHistoryPage();
-            showToast('已清空所有记录');
-          }
-        });
-      });
 
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
-          userPinnedSlot = false;
           checkAutoComplete();
           renderHome();
           if (activeSession) requestWakeLock();
@@ -3981,7 +3825,7 @@
       syncTrackModalUI();
       checkAutoComplete();
       renderHome();
-      updatePwaCard();
+      updatePwaMenuOption();
       registerServiceWorker();
       if (activeSession) {
         startLoop();
