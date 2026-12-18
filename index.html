@@ -4429,7 +4429,7 @@
               <span class="wk-legend-item"><span class="wk-legend-dot under"></span><span>偏瘦</span></span>
               <span class="wk-legend-item"><span class="wk-legend-dot normal"></span><span>正常</span></span>
               <span class="wk-legend-item"><span class="wk-legend-dot over"></span><span>偏重</span></span>
-              <span class="wk-legend-item"><span class="wk-legend-band"></span><span>增重范围</span></span>
+              <span class="wk-legend-item"><span class="wk-legend-band"></span><span>建议体重范围</span></span>
             </div>
           </div>
 
@@ -5893,6 +5893,8 @@ const STATUS_COLORS = {
   normal: '#2FB58A',
   over: '#F5A623',
 };
+// 缺少档案或超出标准适用范围时不做判定，用中性灰色而不是默认当作“正常”
+const UNASSESSED_COLOR = '#ABA5A8';
 
 const STATUS_LABELS = {
   under: '偏瘦',
@@ -6239,7 +6241,7 @@ function buildAnalysis(options) {
   }, base);
 }
 
-// ---------- 图表数据：只看有记录 / 按周显示 / 按天显示 + 增重范围带 ----------
+// ---------- 图表数据：只看有记录 / 按周显示 / 按天显示 + 建议体重范围带 ----------
 const CHART_MODES = ['recorded', 'week', 'day'];
 
 function shiftDateKey(dateKey, offsetDays) {
@@ -6281,8 +6283,8 @@ function buildChartSeries(options) {
     const w = hasRecord ? round2(Number(weight)) : null;
     const range = recommendedRange(profile, dueDate, bandDateKey || dateKey);
     let status = null;
-    if (hasRecord) {
-      status = range ? statusFromRange(w, range) : 'normal';
+    if (hasRecord && range) {
+      status = statusFromRange(w, range);
     }
     const isToday = c.isToday !== undefined ? !!c.isToday : (dateKey === todayKey);
     const rangeLow = range ? range.low : null;
@@ -6296,7 +6298,7 @@ function buildChartSeries(options) {
       hasRecord: hasRecord,
       weight: w,
       status: status,
-      color: status ? STATUS_COLORS[status] : STATUS_COLORS.normal,
+      color: status ? STATUS_COLORS[status] : UNASSESSED_COLOR,
       rangeLow: rangeLow,
       rangeHigh: rangeHigh,
     };
@@ -6318,7 +6320,9 @@ function buildChartSeries(options) {
       points.push(makePoint(dateKey, dateKey, weight, {}));
     }
   } else {
-    // 最近 7 周：每个 7 天桶取该桶内最后一次记录，桶的锚点为该段最后一天（最后一段锚点为今天）
+    // 最近 7 周：每个 7 天桶取该桶内最后一次记录
+    // 有记录的桶：范围带、状态与横轴标签都按该条记录的实际日期计算，避免用周末锚点高估范围；
+    // 空桶：仍用桶末尾锚点的日期显示参考范围。
     for (let k = 6; k >= 0; k--) {
       const anchor = shiftDateKey(todayKey, -7 * k);
       const start = shiftDateKey(anchor, -6);
@@ -6328,12 +6332,20 @@ function buildChartSeries(options) {
           if (!latestKey || dk > latestKey) latestKey = dk;
         }
       });
-      const rec = latestKey ? records[latestKey] : null;
-      const weight = rec ? Number(rec.weight) : null;
-      const isLast = k === 0;
-      points.push(makePoint(latestKey || anchor, anchor, weight, isLast
-        ? { dayLabel: '今天', subLabel: '本周', isToday: true }
-        : { dayLabel: shortDate(anchor), subLabel: gestShort(anchor, dueDate, true) }));
+      if (latestKey) {
+        const weight = Number(records[latestKey].weight);
+        const isToday = latestKey === todayKey;
+        points.push(makePoint(latestKey, latestKey, weight, {
+          isToday: isToday,
+          dayLabel: isToday ? '今天' : shortDate(latestKey),
+          subLabel: isToday ? '本周' : gestShort(latestKey, dueDate, true),
+        }));
+      } else {
+        const isLast = k === 0;
+        points.push(makePoint(anchor, anchor, null, isLast
+          ? { dayLabel: '今天', subLabel: '本周', isToday: true }
+          : { dayLabel: shortDate(anchor), subLabel: gestShort(anchor, dueDate, true) }));
+      }
     }
   }
 
@@ -6349,6 +6361,7 @@ function buildChartSeries(options) {
         return {
           BMI_CLASSES: BMI_CLASSES,
           STATUS_COLORS: STATUS_COLORS,
+          UNASSESSED_COLOR: UNASSESSED_COLOR,
           STANDARD_NAME: STANDARD_NAME,
           GUIDE_NAME: GUIDE_NAME,
           DAILY_TIPS: DAILY_TIPS,
@@ -6380,7 +6393,7 @@ function buildChartSeries(options) {
 
       const WeightChart = (function () {
 // 体重折线图（Canvas 2D）：逻辑坐标 340 × 212，按页面实际宽度等比缩放绘制
-// 支持：增重范围粉色区间带（虚线边界）、两行横轴标签（日期/孕周）、kg 单位与整刻度纵轴
+// 支持：建议体重范围粉色区间带（虚线边界）、两行横轴标签（日期/孕周）、kg 单位与整刻度纵轴
 const CHART_W = 340;
 const CHART_H = 212;
 
@@ -6432,7 +6445,7 @@ function drawWeightChart(ctx, series) {
   const plotH = CHART_H - padT - padB;
   const bottomY = CHART_H - padB;
 
-  // 纵轴范围同时覆盖数据点与增重范围带
+  // 纵轴范围同时覆盖数据点与建议体重范围带
   const vals = [];
   pts.forEach(function (p) {
     if (p.hasRecord) vals.push(p.weight);
@@ -6469,7 +6482,7 @@ function drawWeightChart(ctx, series) {
     return padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
   };
 
-  // 1) 增重范围带：粉色填充 + 上下虚线
+  // 1) 建议体重范围带：粉色填充 + 上下虚线
   if (series && series.hasBand) {
     const bandPts = [];
     pts.forEach(function (p, i) {
