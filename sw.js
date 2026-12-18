@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fetal-tracker-pwa-v6.2.0';
+const CACHE_NAME = 'pregnancy-tools-pwa-v7.0.0';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
@@ -6,7 +6,11 @@ const PRECACHE_ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './icons/hub-fetal.png',
+  './icons/hub-weight.png',
+  './icons/trash.png',
+  './icons/backspace.png'
 ];
 
 self.addEventListener('install', (event) => {
