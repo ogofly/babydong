@@ -6490,7 +6490,30 @@ function drawWeightChart(ctx, series) {
         bandPts.push({ x: xAt(i), low: yAt(p.rangeLow), high: yAt(p.rangeHigh) });
       }
     });
-    if (bandPts.length) {
+    if (bandPts.length === 1) {
+      // 只有一条记录时没有横向连线：在该日期对应的建议范围处画一条横向参考带
+      const bp = bandPts[0];
+      const left = padL;
+      const right = CHART_W - padR;
+      const top = Math.min(bp.high, bp.low);
+      const height = Math.max(1, Math.abs(bp.low - bp.high));
+      ctx.beginPath();
+      ctx.rect(left, top, right - left, height);
+      ctx.fillStyle = BAND_FILL;
+      ctx.fill();
+
+      ctx.save();
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = BAND_STROKE;
+      ctx.lineWidth = 1.1;
+      [bp.high, bp.low].forEach(function (y) {
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(right, y);
+        ctx.stroke();
+      });
+      ctx.restore();
+    } else if (bandPts.length > 1) {
       ctx.beginPath();
       bandPts.forEach(function (bp, idx) {
         if (idx === 0) ctx.moveTo(bp.x, bp.high);
