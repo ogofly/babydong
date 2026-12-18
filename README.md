@@ -25,6 +25,15 @@
 - 示例数据：`data/weight-demo-backup.json`（23 条体重记录 + 160cm/47kg + 预产期示例），可通过「恢复备份」直接导入体验；该格式与微信小程序版通用。
 - 数据仅存本机浏览器：清理网站数据、浏览器缓存或换手机可能丢失，建议常点首页备份。
 
+## 可选云同步（Cloudflare Workers，默认关闭）
+
+- 入口：工具与数据 → 云同步（可选）。不开启时完全保持本地数据，不发起任何同步请求。
+- 开启后生成同步码（或输入另一台设备已有的同步码）；数据在本机用同步码派生 AES-GCM 密钥加密后才上传，云端只保存密文，Worker 不保存同步码明文。
+- 自动同步：记录变化后约 1.5 秒自动上传；打开页面/恢复在线时自动拉取。检测到云端与本机都有新变化时不会擅自覆盖，会提示选择「使用云端数据」或「保留本机数据」。
+- 关闭并删除云端数据：确认后向 Worker 发送 DELETE 删除密文，本机数据保留。
+- Worker 代码与免费部署步骤（Workers + D1 推荐，或 Workers + KV）见 [`cloudflare/README.md`](cloudflare/README.md)。部署完成后可把 Worker 地址写入 `index.html` 的 `DEFAULT_SYNC_ENDPOINT` 作为默认服务地址；在未配置默认地址时也可在同步弹层的「同步服务地址」手动填写。
+- Worker 单元测试：`node --test test/worker.test.mjs`。
+
 ## 本地预览 / 部署
 
 ```sh
@@ -33,4 +42,4 @@ python3 -m http.server 8787
 # 打开 http://localhost:8787
 ```
 
-GitHub Pages：将本仓库 `main` 分支根目录设为 Pages 来源即可。更新后 `sw.js` 的 `CACHE_NAME` 需同步变更以刷新缓存。
+GitHub Pages：将本仓库 `main` 分支根目录设为 Pages 来源即可（当前已发布：https://ogofly.github.io/babydong/）。更新后 `sw.js` 的 `CACHE_NAME` 需同步变更以刷新缓存。

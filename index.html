@@ -3932,6 +3932,116 @@
     .page.weight-page.active, .page.wr-page.active, .page.doc-page.active { display: flex; }
     .page .wk-body-pad { display: block; height: 100px; }
 
+
+    /* ==================== OPTIONAL CLOUD SYNC ==================== */
+    .sync-intro {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin: 0 0 12px;
+    }
+    .sync-or {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin: 14px 0 8px;
+    }
+    .sync-code-input {
+      text-align: center;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .sync-advanced {
+      margin-top: 12px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .sync-advanced summary {
+      cursor: pointer;
+      padding: 4px 0;
+      outline: none;
+    }
+    .sync-advanced input {
+      margin-top: 6px;
+      font-size: 13px;
+    }
+    .sync-footnote {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin: 12px 0 0;
+      word-break: break-all;
+    }
+    .sync-status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .sync-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      flex-shrink: 0;
+    }
+    .sync-status-dot.error, .sync-status-dot.conflict { background: var(--danger); }
+    .sync-status-dot.pending, .sync-status-dot.syncing { background: var(--warn); }
+    .sync-code-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .sync-code-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 6px;
+    }
+    .sync-code-value {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--coral-text);
+      margin-bottom: 10px;
+      font-variant-numeric: tabular-nums;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+    .sync-conflict-box {
+      background: var(--danger-soft);
+      border: 1px solid rgba(216, 74, 90, 0.2);
+      border-radius: 8px;
+      padding: 11px 12px;
+      margin-top: 12px;
+    }
+    .sync-conflict-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--danger-title);
+      margin-bottom: 4px;
+    }
+    .sync-conflict-desc {
+      font-size: 11.5px;
+      color: var(--danger-text);
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+    .sync-conflict-actions { display: flex; gap: 8px; }
+    .sync-conflict-actions .dialog-btn { flex: 1; font-size: 12.5px; padding: 8px 6px; }
+    .sync-danger-zone { margin-top: 12px; text-align: center; }
+    .sync-modal-actions { display: flex; flex-direction: column; gap: 8px; }
+    .dialog-btn[disabled] { opacity: 0.55; cursor: default; }
+
   </style>
 </head>
 <body>
@@ -4462,6 +4572,17 @@
           </span>
         </button>
 
+        <button class="menu-item" id="menuSyncBtn" type="button">
+          <span class="menu-item-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+            <span>云同步（可选）</span>
+          </span>
+          <span class="menu-item-right">
+            <span id="menuSyncSub">未开启</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </button>
+
         <button class="menu-item" id="menuDocsBtn" type="button">
           <span class="menu-item-left">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -4795,6 +4916,17 @@
     </div>
   </div>
 
+  <!-- ==================== OPTIONAL CLOUD SYNC (Cloudflare Workers) ==================== -->
+  <div class="modal-mask" id="syncModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3>云同步（可选）</h3>
+        <button class="modal-close" data-close-modal="syncModal" type="button" aria-label="关闭">×</button>
+      </div>
+      <div id="syncModalBody"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -4808,7 +4940,29 @@
       const STORAGE_WEIGHT_PROFILE_KEY = 'weight_tracker_profile_v1';
       const STORAGE_WEIGHT_VIEW_KEY = 'weight_tracker_view_v1';
       const STORAGE_BACKUP_META_KEY = 'fetal_tracker_backup_meta_v1';
+      const STORAGE_SYNC_KEY = 'fetal_tracker_sync_v1';
       const HOME_PAGE_ID = 'page-hub';
+      const DEFAULT_SYNC_ENDPOINT = ''; // 部署 Cloudflare Worker 后可填写默认地址，如 https://babydong-sync.xxx.workers.dev
+      const SYNC_CODE_LEN = 20;
+      const SYNC_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const CLOUD_SYNC_WATCH_KEYS = [
+        STORAGE_RECORDS_KEY,
+        STORAGE_SETTINGS_KEY,
+        STORAGE_WEIGHT_RECORDS_KEY,
+        STORAGE_WEIGHT_PROFILE_KEY
+      ];
+
+      let syncState = normalizeSyncState(loadJSON(STORAGE_SYNC_KEY, null));
+      const syncRuntime = {
+        ready: false,
+        running: false,
+        status: 'idle',
+        error: '',
+        conflict: null,
+        pendingTimer: null,
+        pendingAgain: false,
+        applying: false
+      };
 
       const SESSION_MS = 60 * 60 * 1000;
       const MERGE_MS = 5 * 60 * 1000;
@@ -5515,6 +5669,9 @@
         } catch (e) {
           showToast('本地存储写入失败');
         }
+        if (syncRuntime.ready && !syncRuntime.applying && CLOUD_SYNC_WATCH_KEYS.indexOf(key) >= 0) {
+          scheduleCloudSync();
+        }
       }
 
       function dateKeyOf(d = new Date()) {
@@ -5633,6 +5790,21 @@
           lastBackupAt: isFinite(at) && at > 0 ? Math.round(at) : 0,
           signature: typeof r.signature === 'string' ? r.signature : '',
           fileName: typeof r.fileName === 'string' ? r.fileName.slice(0, 120) : ''
+        };
+      }
+
+      function normalizeSyncState(raw) {
+        const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+        const at = Number(r.lastSyncedAt);
+        const remoteAt = Number(r.lastRemoteUpdatedAt);
+        return {
+          enabled: !!r.enabled,
+          code: typeof r.code === 'string' ? r.code : '',
+          endpoint: typeof r.endpoint === 'string' ? r.endpoint.trim().replace(/\/+$/, '') : '',
+          deviceId: typeof r.deviceId === 'string' ? r.deviceId.slice(0, 64) : '',
+          lastSyncedAt: isFinite(at) && at > 0 ? Math.round(at) : 0,
+          lastRemoteUpdatedAt: isFinite(remoteAt) && remoteAt > 0 ? Math.round(remoteAt) : 0,
+          lastSyncedSignature: typeof r.lastSyncedSignature === 'string' ? r.lastSyncedSignature : ''
         };
       }
 
@@ -8131,6 +8303,7 @@ function formatBackupTime(ts, now) {
 
       function openToolsModal() {
         refreshBackupState();
+        updateSyncUI();
         updatePwaMenuOption();
         openModal('toolsModal');
       }
@@ -8765,6 +8938,573 @@ function formatBackupTime(ts, now) {
         applyBackupData(res.data);
       }
 
+
+      // =====================================================
+      // OPTIONAL CLOUD SYNC (Cloudflare Workers + KV/D1, E2E encrypted)
+      // =====================================================
+      function saveSyncState() {
+        saveJSON(STORAGE_SYNC_KEY, syncState);
+      }
+
+      function normalizeSyncCode(raw) {
+        return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      }
+
+      function formatSyncCode(norm) {
+        return String(norm || '').replace(/(.{4})/g, '$1-').replace(/-$/, '');
+      }
+
+      function isValidSyncCode(norm) {
+        return norm.length === SYNC_CODE_LEN && new RegExp('^[' + SYNC_CODE_ALPHABET + ']+$').test(norm);
+      }
+
+      function normalizeSyncEndpoint(value) {
+        let v = String(value || '').trim().replace(/\/+$/, '');
+        if (!v) return '';
+        try {
+          const u = new URL(v);
+          const local = u.hostname === 'localhost' || u.hostname === '127.0.0.1';
+          if (u.protocol !== 'https:' && !(u.protocol === 'http:' && local)) return '';
+          if (u.username || u.password || u.search || u.hash) return '';
+          return v;
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function syncEndpoint() {
+        return normalizeSyncEndpoint(syncState.endpoint) || normalizeSyncEndpoint(DEFAULT_SYNC_ENDPOINT);
+      }
+
+      function ensureSyncCrypto() {
+        if (!window.crypto || !window.crypto.subtle || typeof TextEncoder === 'undefined') {
+          throw new Error('当前环境不支持加密同步（需要 HTTPS）');
+        }
+      }
+
+      function generateSyncDeviceId() {
+        try {
+          const arr = new Uint8Array(8);
+          crypto.getRandomValues(arr);
+          return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+        } catch (e) {
+          return 'd' + Math.random().toString(16).slice(2, 10);
+        }
+      }
+
+      function generateSyncCode() {
+        ensureSyncCrypto();
+        const arr = new Uint8Array(SYNC_CODE_LEN);
+        crypto.getRandomValues(arr);
+        let out = '';
+        for (let i = 0; i < SYNC_CODE_LEN; i++) out += SYNC_CODE_ALPHABET[arr[i] % SYNC_CODE_ALPHABET.length];
+        return formatSyncCode(out);
+      }
+
+      async function deriveSyncSecrets(code) {
+        ensureSyncCrypto();
+        const norm = normalizeSyncCode(code);
+        const enc = new TextEncoder();
+        const idDigest = await crypto.subtle.digest('SHA-256', enc.encode('babydong-sync-id-v1:' + norm));
+        const idBytes = new Uint8Array(idDigest).slice(0, 16);
+        const id = Array.from(idBytes).map(b => b.toString(16).padStart(2, '0')).join('');
+        const keyDigest = await crypto.subtle.digest('SHA-256', enc.encode('babydong-sync-key-v1:' + norm));
+        const key = await crypto.subtle.importKey('raw', keyDigest, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+        return { id: id, key: key };
+      }
+
+      function bytesToBase64(bytes) {
+        let bin = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      function base64ToBytes(b64) {
+        const bin = atob(b64);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return arr;
+      }
+
+      function syncInputFromPayload(payload) {
+        const w = payload && payload.weight ? payload.weight : {};
+        return {
+          settings: (payload && payload.settings) || {},
+          records: (payload && payload.records) || {},
+          weightProfile: w.profile,
+          weightRecords: w.records
+        };
+      }
+
+      async function syncRequest(path, options) {
+        const endpoint = syncEndpoint();
+        if (!endpoint) throw new Error('尚未配置同步服务地址');
+        let res;
+        try {
+          res = await fetch(endpoint + path, Object.assign({ cache: 'no-store' }, options || {}));
+        } catch (e) {
+          throw new Error('网络连接失败');
+        }
+        if (res.status === 404) return { notFound: true };
+        if (!res.ok) {
+          let msg = 'HTTP ' + res.status;
+          try {
+            const j = await res.json();
+            if (j && j.error) msg = j.error;
+          } catch (e) {}
+          throw new Error(msg);
+        }
+        if (res.status === 204) return { data: null };
+        try {
+          return { data: await res.json() };
+        } catch (e) {
+          throw new Error('同步服务响应格式无效');
+        }
+      }
+
+      async function pushRemoteSync(secrets, payload) {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const plain = new TextEncoder().encode(JSON.stringify(payload));
+        const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, secrets.key, plain);
+        const body = {
+          v: 1,
+          iv: bytesToBase64(iv),
+          ciphertext: bytesToBase64(new Uint8Array(cipher)),
+          deviceId: syncState.deviceId || ''
+        };
+        const r = await syncRequest('/v1/sync/' + secrets.id, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const d = r.data || {};
+        if (!d.ok || !isFinite(Number(d.updatedAt))) throw new Error('同步服务响应异常');
+        return { updatedAt: Number(d.updatedAt) };
+      }
+
+      async function pullRemoteSync(secrets) {
+        const r = await syncRequest('/v1/sync/' + secrets.id, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+        if (r.notFound) return null;
+        const d = r.data || {};
+        if (typeof d.iv !== 'string' || typeof d.ciphertext !== 'string') throw new Error('云端数据格式无效');
+        let payload;
+        try {
+          const iv = base64ToBytes(d.iv);
+          const cipher = base64ToBytes(d.ciphertext);
+          const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, secrets.key, cipher);
+          payload = JSON.parse(new TextDecoder().decode(plainBuf));
+        } catch (e) {
+          throw new Error('云端数据解密失败（同步码可能不匹配）');
+        }
+        const parsed = Backup.parsePayloadText(JSON.stringify(payload));
+        if (!parsed.ok) throw new Error('云端数据内容无效');
+        return { payload: payload, updatedAt: Number(d.updatedAt) || 0 };
+      }
+
+      function applyRemoteBackupPayload(payload) {
+        const res = Backup.parsePayloadText(JSON.stringify(payload));
+        if (!res.ok) throw new Error('云端数据内容无效');
+        const data = res.data;
+        syncRuntime.applying = true;
+        try {
+          records = data.records || {};
+          settings = Backup.mergeSettings({}, data.settings || {});
+          saveJSON(STORAGE_RECORDS_KEY, records);
+          saveJSON(STORAGE_SETTINGS_KEY, settings);
+          if (data.weight) {
+            weightProfile = data.weight.profile;
+            weightRecords = data.weight.records;
+          } else {
+            weightProfile = { heightCm: null, prePregnancyWeight: null };
+            weightRecords = {};
+          }
+          saveJSON(STORAGE_WEIGHT_PROFILE_KEY, weightProfile);
+          saveJSON(STORAGE_WEIGHT_RECORDS_KEY, weightRecords);
+        } finally {
+          syncRuntime.applying = false;
+        }
+        try { SoundEngine.setTrack(settings.musicTrack); } catch (e) {}
+        renderHome();
+        renderHistoryPage();
+        renderHub();
+        if (currentPageId === 'page-weight') renderWeightPage();
+        if (currentPageId === 'page-weight-records') renderWeightRecordsPage();
+        refreshBackupState();
+      }
+
+      function syncStatusLabel() {
+        if (!syncState.enabled) return '未开启';
+        if (syncRuntime.running) return '同步中…';
+        if (syncRuntime.conflict) return '需处理冲突';
+        if (syncRuntime.status === 'error') return '同步失败';
+        if (syncRuntime.status === 'pending') return '待同步';
+        if (!syncState.lastSyncedAt) return '等待同步';
+        return '已同步';
+      }
+
+      function syncDetailText() {
+        if (syncRuntime.running) return '正在同步…';
+        if (syncRuntime.conflict) return '存在冲突，请选择保留版本';
+        if (syncRuntime.status === 'error') return '同步失败：' + (syncRuntime.error || '请检查网络');
+        if (syncRuntime.status === 'pending') return '本机有新变化，稍后自动同步';
+        if (!syncState.lastSyncedAt) return '已开启，等待首次同步';
+        return '已同步 · ' + Backup.formatBackupTime(syncState.lastSyncedAt, Date.now());
+      }
+
+      function updateSyncUI() {
+        const sub = $('menuSyncSub');
+        if (sub) sub.textContent = syncStatusLabel();
+        if (currentModalId === 'syncModal') renderSyncModal();
+      }
+
+      function renderSyncModal() {
+        const body = $('syncModalBody');
+        if (!body) return;
+        if (!syncState.enabled) {
+          const endpointValue = syncState.endpoint || DEFAULT_SYNC_ENDPOINT || '';
+          const configured = !!normalizeSyncEndpoint(endpointValue);
+          body.innerHTML = `
+            <p class="sync-intro">可选功能：把加密后的备份同步到 Cloudflare，多设备可自动恢复。数据在本机用同步码加密后上传，云端只保存密文；不开启不影响本地使用。</p>
+            <div class="sync-modal-actions">
+              <button class="dialog-btn primary" id="syncGenerateBtn" type="button">生成同步码并开启</button>
+              <div class="sync-or">已有同步码？在另一台设备输入同一同步码即可同步</div>
+              <input class="form-control sync-code-input" id="syncCodeInput" type="text" maxlength="29" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+              <button class="dialog-btn subtle" id="syncUseCodeBtn" type="button">使用已有同步码开启</button>
+            </div>
+            <details class="sync-advanced"${configured ? '' : ' open'}>
+              <summary>同步服务地址（Worker URL）</summary>
+              <input class="form-control" id="syncEndpointInput" type="url" placeholder="https://babydong-sync.xxx.workers.dev" value="${escapeHtml(endpointValue)}" autocomplete="off" spellcheck="false" />
+            </details>
+            <p class="sync-footnote">${configured ? '同步服务地址已配置。' : '尚未配置默认同步服务地址，请填写部署好的 Cloudflare Worker 地址。'} 开启后每次记录变化会自动同步，可随时关闭并删除云端数据。</p>`;
+          return;
+        }
+        const statusKey = syncRuntime.running ? 'syncing'
+          : syncRuntime.conflict ? 'conflict'
+          : syncRuntime.status === 'error' ? 'error'
+          : syncRuntime.status === 'pending' ? 'pending' : 'ok';
+        const conflictHtml = syncRuntime.conflict ? `
+          <div class="sync-conflict-box">
+            <div class="sync-conflict-title">云端与本机都有新变化</div>
+            <div class="sync-conflict-desc">请选择保留哪一份（另一份会被覆盖）：</div>
+            <div class="sync-conflict-actions">
+              <button class="dialog-btn subtle" id="syncUseRemoteBtn" type="button">使用云端数据</button>
+              <button class="dialog-btn primary" id="syncKeepLocalBtn" type="button">保留本机数据</button>
+            </div>
+          </div>` : '';
+        body.innerHTML = `
+          <div class="sync-status-row"><span class="sync-status-dot ${statusKey}"></span><span>${escapeHtml(syncDetailText())}</span></div>
+          <div class="sync-code-card">
+            <div class="sync-code-label">同步码（换设备时输入同一同步码；请妥善保存）</div>
+            <div class="sync-code-value" id="syncCodeValue">${escapeHtml(formatSyncCode(normalizeSyncCode(syncState.code)))}</div>
+            <button class="dialog-btn subtle" id="syncCopyCodeBtn" type="button">复制同步码</button>
+          </div>
+          <button class="dialog-btn primary" id="syncNowBtn" type="button"${syncRuntime.running ? ' disabled' : ''}>${syncRuntime.running ? '同步中…' : '立即同步'}</button>
+          ${conflictHtml}
+          <div class="sync-danger-zone">
+            <button class="weak-danger-link" id="syncDisableBtn" type="button">关闭同步并删除云端数据</button>
+          </div>
+          <p class="sync-footnote">同步服务：${escapeHtml(syncEndpoint() || '未配置')}<br/>${syncState.lastSyncedAt ? '上次成功同步：' + escapeHtml(Backup.formatBackupTime(syncState.lastSyncedAt, Date.now())) : '尚未成功同步'} · 开启后记录变化会自动同步</p>`;
+      }
+
+      function scheduleCloudSync() {
+        if (!syncRuntime.ready) return;
+        if (!syncState.enabled || !syncState.code) return;
+        if (!syncEndpoint()) return;
+        if (syncRuntime.conflict) {
+          updateSyncUI();
+          return;
+        }
+        if (syncRuntime.running) {
+          syncRuntime.pendingAgain = true;
+          return;
+        }
+        if (syncRuntime.status !== 'syncing') {
+          syncRuntime.status = 'pending';
+          updateSyncUI();
+        }
+        if (syncRuntime.pendingTimer) clearTimeout(syncRuntime.pendingTimer);
+        syncRuntime.pendingTimer = setTimeout(() => {
+          syncRuntime.pendingTimer = null;
+          syncNow();
+        }, 1500);
+      }
+
+      async function syncNow() {
+        if (!syncState.enabled || !syncState.code) return;
+        if (syncRuntime.running) {
+          syncRuntime.pendingAgain = true;
+          return;
+        }
+        if (!syncEndpoint()) {
+          syncRuntime.status = 'error';
+          syncRuntime.error = '尚未配置同步服务地址';
+          updateSyncUI();
+          return;
+        }
+        if (syncRuntime.pendingTimer) {
+          clearTimeout(syncRuntime.pendingTimer);
+          syncRuntime.pendingTimer = null;
+        }
+        let secrets;
+        try {
+          secrets = await deriveSyncSecrets(syncState.code);
+        } catch (e) {
+          syncRuntime.status = 'error';
+          syncRuntime.error = (e && e.message) || '当前环境不支持加密同步';
+          updateSyncUI();
+          return;
+        }
+        syncRuntime.running = true;
+        syncRuntime.status = 'syncing';
+        syncRuntime.error = '';
+        updateSyncUI();
+        try {
+          const remote = await pullRemoteSync(secrets);
+          const localInput = getBackupInput();
+          const localSig = Backup.dataSignature(localInput);
+          const hasLocalData = Backup.hasBackupData(localInput);
+          const lastSig = syncState.lastSyncedSignature || '';
+          const lastRemote = syncState.lastRemoteUpdatedAt || 0;
+          const localChanged = lastSig === '' ? hasLocalData : localSig !== lastSig;
+
+          if (!remote) {
+            if (hasLocalData) {
+              const res = await pushRemoteSync(secrets, Backup.buildPayload(localInput));
+              syncState.lastRemoteUpdatedAt = res.updatedAt;
+              syncState.lastSyncedSignature = localSig;
+              syncState.lastSyncedAt = Date.now();
+            } else {
+              syncState.lastSyncedSignature = localSig;
+            }
+            syncState = normalizeSyncState(syncState);
+            saveSyncState();
+            syncRuntime.status = 'synced';
+            syncRuntime.conflict = null;
+            return;
+          }
+
+          const remotePayload = remote.payload;
+          const remoteInput = syncInputFromPayload(remotePayload);
+          const remoteSig = Backup.dataSignature(remoteInput);
+          const remoteChanged = remote.updatedAt !== lastRemote;
+
+          if (localChanged && remoteChanged && localSig !== remoteSig) {
+            syncRuntime.conflict = {
+              payload: remotePayload,
+              updatedAt: remote.updatedAt,
+              signature: remoteSig
+            };
+            syncRuntime.status = 'conflict';
+            if (currentModalId !== 'syncModal') showToast('云同步存在冲突，请到「工具与数据」处理');
+            return;
+          }
+
+          if (!localChanged && (remoteChanged || remoteSig !== localSig)) {
+            applyRemoteBackupPayload(remotePayload);
+            syncState.lastRemoteUpdatedAt = remote.updatedAt;
+            syncState.lastSyncedSignature = remoteSig;
+            syncState.lastSyncedAt = Date.now();
+            syncState = normalizeSyncState(syncState);
+            saveSyncState();
+            syncRuntime.status = 'synced';
+            syncRuntime.conflict = null;
+            return;
+          }
+
+          if (localChanged || remoteSig !== localSig) {
+            const res = await pushRemoteSync(secrets, Backup.buildPayload(getBackupInput()));
+            syncState.lastRemoteUpdatedAt = res.updatedAt;
+            syncState.lastSyncedSignature = localSig;
+            syncState.lastSyncedAt = Date.now();
+            syncState = normalizeSyncState(syncState);
+            saveSyncState();
+            syncRuntime.status = 'synced';
+            syncRuntime.conflict = null;
+            return;
+          }
+
+          syncState.lastRemoteUpdatedAt = remote.updatedAt;
+          syncState.lastSyncedAt = Date.now();
+          syncState = normalizeSyncState(syncState);
+          saveSyncState();
+          syncRuntime.status = 'synced';
+          syncRuntime.conflict = null;
+        } catch (e) {
+          syncRuntime.status = 'error';
+          syncRuntime.error = (e && e.message) || '同步失败';
+        } finally {
+          syncRuntime.running = false;
+          if (syncRuntime.pendingAgain && !syncRuntime.conflict) {
+            syncRuntime.pendingAgain = false;
+            scheduleCloudSync();
+          }
+          updateSyncUI();
+        }
+      }
+
+      async function resolveSyncConflict(choice) {
+        const conflict = syncRuntime.conflict;
+        if (!conflict) return;
+        if (choice === 'remote') {
+          try {
+            applyRemoteBackupPayload(conflict.payload);
+          } catch (e) {
+            showToast('应用云端数据失败');
+            return;
+          }
+          syncState.lastRemoteUpdatedAt = conflict.updatedAt;
+          syncState.lastSyncedSignature = conflict.signature;
+          syncState.lastSyncedAt = Date.now();
+          syncState = normalizeSyncState(syncState);
+          saveSyncState();
+          syncRuntime.conflict = null;
+          syncRuntime.status = 'synced';
+          syncRuntime.error = '';
+          updateSyncUI();
+          showToast('已使用云端数据');
+          return;
+        }
+        if (choice === 'local') {
+          syncRuntime.running = true;
+          syncRuntime.status = 'syncing';
+          syncRuntime.error = '';
+          updateSyncUI();
+          try {
+            const secrets = await deriveSyncSecrets(syncState.code);
+            const input = getBackupInput();
+            const sig = Backup.dataSignature(input);
+            const res = await pushRemoteSync(secrets, Backup.buildPayload(input));
+            syncState.lastRemoteUpdatedAt = res.updatedAt;
+            syncState.lastSyncedSignature = sig;
+            syncState.lastSyncedAt = Date.now();
+            syncState = normalizeSyncState(syncState);
+            saveSyncState();
+            syncRuntime.conflict = null;
+            syncRuntime.status = 'synced';
+            showToast('已保留本机数据并覆盖云端');
+          } catch (e) {
+            syncRuntime.status = 'error';
+            syncRuntime.error = (e && e.message) || '同步失败';
+            showToast('同步失败：' + syncRuntime.error);
+          } finally {
+            syncRuntime.running = false;
+            updateSyncUI();
+          }
+        }
+      }
+
+      async function enableCloudSyncWithCode(rawCode, rawEndpoint) {
+        const endpoint = normalizeSyncEndpoint(rawEndpoint);
+        if (!endpoint) {
+          showToast('请填写有效的同步服务地址（https://…）');
+          return;
+        }
+        const norm = normalizeSyncCode(rawCode);
+        if (!isValidSyncCode(norm)) {
+          showToast('同步码格式不正确（应为 20 位字母数字）');
+          return;
+        }
+        try { ensureSyncCrypto(); } catch (e) { showToast(e.message); return; }
+        if (!syncState.deviceId) syncState.deviceId = generateSyncDeviceId();
+        syncState = normalizeSyncState(Object.assign({}, syncState, {
+          enabled: true,
+          code: formatSyncCode(norm),
+          endpoint: endpoint,
+          lastSyncedAt: 0,
+          lastRemoteUpdatedAt: 0,
+          lastSyncedSignature: ''
+        }));
+        saveSyncState();
+        syncRuntime.conflict = null;
+        syncRuntime.error = '';
+        syncRuntime.status = 'pending';
+        renderSyncModal();
+        showToast('云同步已开启');
+        syncNow();
+      }
+
+      async function disableAndDeleteCloudSync() {
+        if (!syncState.enabled) return;
+        if (syncRuntime.running) { showToast('正在同步，请稍后再试'); return; }
+        try {
+          const secrets = await deriveSyncSecrets(syncState.code);
+          await syncRequest('/v1/sync/' + secrets.id, { method: 'DELETE', headers: { 'Accept': 'application/json' } });
+        } catch (e) {
+          showToast('删除云端数据失败：' + ((e && e.message) || '请检查网络'));
+          return;
+        }
+        const endpoint = syncState.endpoint;
+        const deviceId = syncState.deviceId;
+        syncState = normalizeSyncState({ enabled: false, endpoint: endpoint, deviceId: deviceId });
+        syncRuntime.conflict = null;
+        syncRuntime.error = '';
+        syncRuntime.status = 'idle';
+        saveSyncState();
+        updateSyncUI();
+        showToast('已关闭同步并删除云端数据');
+      }
+
+      function handleSyncModalClick(e) {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        const id = btn.id;
+        const endpointInput = $('syncEndpointInput');
+        if (id === 'syncGenerateBtn') {
+          try { ensureSyncCrypto(); } catch (err) { showToast(err.message); return; }
+          const endpoint = normalizeSyncEndpoint(endpointInput ? endpointInput.value : syncState.endpoint);
+          if (!endpoint) { showToast('请填写有效的同步服务地址（https://…）'); return; }
+          const code = generateSyncCode();
+          enableCloudSyncWithCode(code, endpoint);
+        } else if (id === 'syncUseCodeBtn') {
+          const codeInput = $('syncCodeInput');
+          const endpoint = normalizeSyncEndpoint(endpointInput ? endpointInput.value : syncState.endpoint);
+          if (!endpoint) { showToast('请填写有效的同步服务地址（https://…）'); return; }
+          if (!isValidSyncCode(normalizeSyncCode(codeInput ? codeInput.value : ''))) {
+            showToast('同步码格式不正确（应为 20 位字母数字）');
+            return;
+          }
+          enableCloudSyncWithCode(codeInput.value, endpoint);
+        } else if (id === 'syncCopyCodeBtn') {
+          const code = formatSyncCode(normalizeSyncCode(syncState.code));
+          copyTextToClipboard(code).then(ok => showToast(ok ? '同步码已复制' : '复制失败，请长按同步码复制'));
+        } else if (id === 'syncNowBtn') {
+          if (syncRuntime.conflict) { renderSyncModal(); return; }
+          syncNow();
+        } else if (id === 'syncUseRemoteBtn') {
+          resolveSyncConflict('remote');
+        } else if (id === 'syncKeepLocalBtn') {
+          resolveSyncConflict('local');
+        } else if (id === 'syncDisableBtn') {
+          showConfirmDialog({
+            title: '关闭云同步',
+            desc: '确定关闭云同步并删除云端备份吗？本机数据会保留。',
+            okText: '确认关闭',
+            danger: true,
+            onOk: () => disableAndDeleteCloudSync()
+          });
+        }
+      }
+
+      function initCloudSync() {
+        syncRuntime.ready = true;
+        updateSyncUI();
+        if (syncState.enabled && syncState.code) {
+          if (syncEndpoint()) {
+            setTimeout(() => { if (!syncRuntime.running && !syncRuntime.conflict) syncNow(); }, 150);
+          } else {
+            syncRuntime.status = 'error';
+            syncRuntime.error = '尚未配置同步服务地址';
+            updateSyncUI();
+          }
+        }
+      }
+
       // =====================================================
       // EVENT BINDINGS
       // =====================================================
@@ -8840,6 +9580,12 @@ function formatBackupTime(ts, now) {
       });
 
       $('menuDocsBtn').addEventListener('click', () => openDocs('standard', ''));
+
+      $('menuSyncBtn').addEventListener('click', () => {
+        renderSyncModal();
+        openModal('syncModal');
+      });
+      $('syncModalBody').addEventListener('click', handleSyncModalClick);
 
       $('importFileInput').addEventListener('change', importJSON);
 
@@ -9054,7 +9800,8 @@ function formatBackupTime(ts, now) {
         els.completionModal, els.toolsModal, els.alertDetailModal, els.musicModal,
         els.reportModal, els.reminderModal, els.endSessionModal, els.confirmModal,
         els.guideModal, els.manualModal,
-        $('profileSheet'), $('numSheet'), $('weightMoreModal'), $('clearChoiceModal')
+        $('profileSheet'), $('numSheet'), $('weightMoreModal'), $('clearChoiceModal'),
+        $('syncModal')
       ].forEach(mask => {
         mask.addEventListener('click', e => {
           if (e.target === mask) closeModal(mask.id);
@@ -9107,6 +9854,15 @@ function formatBackupTime(ts, now) {
           if (currentPageId === 'page-weight') renderWeightPage();
           if (currentPageId === 'page-weight-records') renderWeightRecordsPage();
           if (activeSession) requestWakeLock();
+          if (syncRuntime.ready && syncState.enabled && !syncRuntime.running && !syncRuntime.conflict) {
+            syncNow();
+          }
+        }
+      });
+
+      window.addEventListener('online', () => {
+        if (syncRuntime.ready && syncState.enabled && !syncRuntime.running && !syncRuntime.conflict) {
+          syncNow();
         }
       });
 
@@ -9134,6 +9890,7 @@ function formatBackupTime(ts, now) {
       renderHub();
       refreshBackupState();
       updatePwaMenuOption();
+      initCloudSync();
       registerServiceWorker();
       if (activeSession) {
         syncBackGuard();

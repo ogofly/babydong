@@ -1,0 +1,15 @@
+# 复制为 wrangler.toml 后填写自己的 ID 再执行 `wrangler deploy`
+name = "babydong-sync"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+
+# 方案 A（推荐）：D1 数据库
+[[d1_databases]]
+binding = "DB"
+database_name = "babydong-sync"
+database_id = "REPLACE_WITH_YOUR_DATABASE_ID"
+
+# 方案 B：KV 命名空间（与 D1 二选一即可；如使用 KV 请注释掉上面的 d1_databases）
+# [[kv_namespaces]]
+# binding = "SYNC_KV"
+# id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
