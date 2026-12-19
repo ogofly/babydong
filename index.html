@@ -1830,7 +1830,7 @@
       -webkit-appearance: none;
       appearance: none;
     }
-    .hub-foot-note { text-align: center; line-height: 1.5; }
+    .hub-foot-note { text-align: center; line-height: 1.5; margin-top: 5px; }
 
 .chevron-right {
   width: 7px;
@@ -1863,77 +1863,6 @@
         --coral-border: #2C564B;
       }
     }
-
-.menu-backup-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 11px 12px;
-  margin-bottom: 8px;
-  border-radius: 14px;
-  background: var(--coral-soft);
-  border: 0.5px solid var(--coral-border);
-}
-
-.menu-backup-left {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-  flex: 1;
-}
-
-.menu-backup-ico {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  background: var(--grad-side);
-  color: #FFFFFF;
-  font-size: 14px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow: 0 4px 9px rgba(255, 114, 134, 0.22);
-}
-
-.menu-backup-text {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.menu-backup-title-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.menu-backup-title {
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.menu-backup-badge {
-  padding: 1px 6px;
-  border-radius: 499.5px;
-  background: var(--coral);
-  color: #FFFFFF;
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1.6;
-  flex-shrink: 0;
-}
-
-.menu-backup-desc {
-  font-size: 11px;
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-
 
 .hub-page {
   min-height: 100dvh;
@@ -2082,60 +2011,56 @@
 }
 
 .hub-quick-backup {
-  width: 100%;
-  box-sizing: border-box;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 11px 13px;
-  margin-bottom: 10px;
-  border-radius: 15px;
-  background: var(--surface);
-  border: 0.5px solid var(--coral-border);
-  box-shadow: 0 5px 13px rgba(60, 40, 40, 0.05);
+  gap: 4px;
+  margin-top: 8px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  max-width: 100%;
 }
 
-.hub-quick-backup-left {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.hub-quick-backup-title-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
+.hub-quick-backup:active { opacity: .65; }
 
 .hub-quick-backup-title {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .hub-backup-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--coral);
-  box-shadow: 0 0 0 2.5px var(--coral-soft);
   flex-shrink: 0;
+}
+
+.hub-quick-backup-sep {
+  font-size: 10px;
+  color: var(--text-muted);
+  opacity: 0.65;
 }
 
 .hub-quick-backup-sub {
   font-size: 11px;
   color: var(--text-muted);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .hub-quick-backup-sub.is-dirty {
   color: var(--coral-text);
   font-weight: 600;
-}
-
-.hub-quick-backup .chevron-right {
-  flex-shrink: 0;
-  margin-left: 8px;
 }
 
 .hub-tools-btn {
@@ -3855,7 +3780,6 @@
           radial-gradient(95% 60% at 100% 100%, rgba(24, 92, 78, 0.26) 0%, rgba(24, 92, 78, 0) 60%);
       }
     }
-    .hub-quick-backup { text-align: left; }
     .hub-tile, .hub-gest, .hub-quick-backup, .hub-tools-btn { -webkit-appearance: none; appearance: none; }
     .wk-nav-bar {
       display: flex;
@@ -3888,14 +3812,35 @@
       color: inherit;
       cursor: pointer;
     }
-    .menu-backup-card {
+    .menu-data-grid { grid-template-columns: repeat(3, 1fr); }
+    .menu-backup-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
       width: 100%;
+      margin-top: 7px;
+      padding: 3px 4px;
+      border: none;
+      background: transparent;
       font-family: inherit;
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--text-muted);
       cursor: pointer;
-      text-align: left;
     }
-    .menu-backup-card:active { opacity: .8; }
-    .menu-data-grid { grid-template-columns: repeat(2, 1fr); }
+    .menu-backup-status:active { opacity: .65; }
+    .menu-backup-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--coral);
+      flex-shrink: 0;
+    }
+    .menu-backup-status-text.is-dirty {
+      color: var(--coral-text);
+      font-weight: 600;
+    }
     .clipboard-restore {
       display: block;
       width: 100%;
@@ -4078,16 +4023,6 @@
         </div>
 
         <div class="hub-foot">
-          <button class="hub-quick-backup" id="hubQuickBackupBtn" type="button">
-            <span class="hub-quick-backup-left">
-              <span class="hub-quick-backup-title-row">
-                <span class="hub-quick-backup-title">备份到微信聊天</span>
-                <span class="hub-backup-dot" id="hubBackupDot" hidden></span>
-              </span>
-              <span class="hub-quick-backup-sub" id="hubBackupSummary"></span>
-            </span>
-            <span class="chevron-right"></span>
-          </button>
           <button class="hub-tools-btn" id="hubOpenToolsBtn" type="button">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
               <line x1="5" y1="8.5" x2="19" y2="8.5"/>
@@ -4096,6 +4031,12 @@
               <circle cx="9" cy="15.5" r="2" fill="var(--surface)"/>
             </svg>
             <span>工具与数据</span>
+          </button>
+          <button class="hub-quick-backup" id="hubQuickBackupBtn" type="button">
+            <span class="hub-quick-backup-title">备份到微信</span>
+            <span class="hub-backup-dot" id="hubBackupDot" hidden></span>
+            <span class="hub-quick-backup-sep">·</span>
+            <span class="hub-quick-backup-sub" id="hubBackupSummary"></span>
           </button>
           <span class="hub-foot-note">数据仅存本机浏览器，清理网站数据或换机会丢失</span>
         </div>
@@ -4606,31 +4547,26 @@
         </button>
       </div>
 
-      <!-- Data & Backup -->
-      <div class="menu-sec-label">数据与备份</div>
-      <button class="menu-backup-card" id="menuBackupBtn" type="button">
-        <span class="menu-backup-left">
-          <span class="menu-backup-ico">备</span>
-          <span class="menu-backup-text">
-            <span class="menu-backup-title-row">
-              <span class="menu-backup-title">备份到微信聊天</span>
-              <span class="menu-backup-badge" id="menuBackupBadge" hidden>有新记录</span>
-            </span>
-            <span class="menu-backup-desc" id="menuBackupDesc"></span>
-          </span>
-        </span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.85;flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>
-      </button>
+      <!-- Data -->
+      <div class="menu-sec-label">数据</div>
       <div class="menu-data-grid">
         <button class="menu-data-btn" id="menuCsvBtn" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           <span>导出表格</span>
+        </button>
+        <button class="menu-data-btn" id="menuBackupBtn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>备份</span>
         </button>
         <button class="menu-data-btn" id="menuRestoreBtn" type="button">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <span>恢复备份</span>
         </button>
       </div>
+      <button class="menu-backup-status" id="menuBackupStatusBtn" type="button">
+        <span class="menu-backup-dot" id="menuBackupDot" hidden></span>
+        <span class="menu-backup-status-text" id="menuBackupDesc"></span>
+      </button>
       <button class="clipboard-restore" id="menuClipboardRestoreBtn" type="button">从剪贴板恢复备份</button>
 
       <div class="menu-foot-danger">
@@ -8307,10 +8243,10 @@ function formatBackupTime(ts, now) {
         const lastText = Backup.formatBackupTime(backupMeta.lastBackupAt, Date.now());
         const summary = dirty
           ? '有新记录待备份'
-          : (backupMeta.lastBackupAt ? '上次备份：' + lastText : '发给文件传输助手或自己，换手机也能找回');
+          : (backupMeta.lastBackupAt ? '上次备份：' + lastText : '发给文件传输助手或自己');
         const toolsDesc = backupMeta.lastBackupAt
-          ? '上次备份：' + lastText + (dirty ? ' · 有新记录' : '')
-          : '发送给文件传输助手或自己，换手机也能找回';
+          ? '上次备份：' + lastText + (dirty ? ' · 有新记录待备份' : '')
+          : (dirty ? '尚未备份 · 有新记录待备份' : '尚未备份 · 发给文件传输助手或自己');
 
         const hubSummary = $('hubBackupSummary');
         if (hubSummary) {
@@ -8320,9 +8256,12 @@ function formatBackupTime(ts, now) {
         const hubDot = $('hubBackupDot');
         if (hubDot) hubDot.hidden = !dirty;
         const desc = $('menuBackupDesc');
-        if (desc) desc.textContent = toolsDesc;
-        const badge = $('menuBackupBadge');
-        if (badge) badge.hidden = !dirty;
+        if (desc) {
+          desc.textContent = toolsDesc;
+          desc.classList.toggle('is-dirty', dirty);
+        }
+        const menuDot = $('menuBackupDot');
+        if (menuDot) menuDot.hidden = !dirty;
       }
 
       function renderHub() {
@@ -9601,6 +9540,10 @@ function formatBackupTime(ts, now) {
       });
 
       $('menuBackupBtn').addEventListener('click', () => {
+        closeModal('toolsModal');
+        exportJSON();
+      });
+      $('menuBackupStatusBtn').addEventListener('click', () => {
         closeModal('toolsModal');
         exportJSON();
       });
