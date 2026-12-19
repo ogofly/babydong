@@ -3638,6 +3638,40 @@
     .weight-page, .wr-page, .doc-page { height: 100dvh; overflow: hidden; }
     .wk-foot { margin: 0 auto; max-width: 460px; }
     .wk-chart { height: auto; }
+    .wk-chart-stage { touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: grab; }
+    .wk-chart-stage:active { cursor: grabbing; }
+    .wk-chart-pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .wk-pager-btn {
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 0.5px solid var(--border);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.4;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .wk-pager-btn.is-disabled { opacity: 0.35; }
+    .wk-pager-text {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .wk-filter-select-wrap { position: relative; display: inline-flex; align-items: center; }
     .wk-filter-select {
       -webkit-appearance: none;
@@ -4303,9 +4337,14 @@
                 </select>
               </div>
             </div>
-            <div class="wk-chart-stage">
+            <div class="wk-chart-stage" id="weightChartStage">
               <canvas id="weightChartCanvas" class="wk-chart"></canvas>
               <div class="wk-chart-empty" id="weightChartEmpty">记录体重后，这里会显示体重变化趋势</div>
+            </div>
+            <div class="wk-chart-pager" id="weightChartPager" hidden>
+              <button class="wk-pager-btn" id="weightChartOlderBtn" type="button">‹ 更早</button>
+              <span class="wk-pager-text tabular" id="weightChartRange"></span>
+              <button class="wk-pager-btn" id="weightChartNewerBtn" type="button">更近 ›</button>
             </div>
             <div class="wk-legend">
               <span class="wk-legend-item"><span class="wk-legend-dot under"></span><span>偏瘦</span></span>
@@ -4878,6 +4917,9 @@
       let weightView = normalizeWeightView(loadJSON(STORAGE_WEIGHT_VIEW_KEY, null));
       let backupMeta = normalizeBackupMeta(loadJSON(STORAGE_BACKUP_META_KEY, {}));
       let weightChartSeries = null;
+      let weightChartPage = 0;
+      let weightChartDrag = null;
+      let weightChartAnim = null;
       let editingWeightDate = '';
       let currentDocsTab = 'standard';
       let docsTheme = '';
@@ -6120,6 +6162,9 @@ function buildAnalysis(options) {
 
 // ---------- 图表数据：只看有记录 / 按周显示 / 按天显示 + 建议体重范围带 ----------
 const CHART_MODES = ['recorded', 'week', 'day'];
+const CHART_PAGE_SIZE = 7;
+const MAX_DAY_CHART_DAYS = 366;
+const MAX_WEEK_CHART_BUCKETS = 60;
 
 function shiftDateKey(dateKey, offsetDays) {
   const d = dateUtil.parseLocalDate(dateKey);
@@ -6145,7 +6190,8 @@ function statusFromRange(w, range) {
   return 'normal';
 }
 
-// mode: 'recorded'（最近 7 条有记录的日期）| 'week'（最近 7 周，每段取该段最后一次记录）| 'day'（最近 7 个自然日）
+// mode: 'recorded'（全部记录，每页 7 条）| 'week'（直到覆盖最早记录的周桶，每页 7 周）| 'day'（最早记录到今天，每页 7 天）
+// page: 0 = 最新一页，1 = 往前一页，依此类推
 function buildChartSeries(options) {
   const opts = options || {};
   const records = opts.records || {};
@@ -6181,26 +6227,43 @@ function buildChartSeries(options) {
     };
   }
 
-  const points = [];
+  const sorted = sortedWeightRecords(records); // 日期倒序
+  const earliestRecordKey = sorted.length ? sorted[sorted.length - 1].dateKey : '';
+  const allPoints = [];
+
   if (mode === 'recorded') {
-    // 最近 7 条有记录的日期（升序）
-    const list = sortedWeightRecords(records).slice(0, 7).reverse();
-    list.forEach(function (r) {
-      points.push(makePoint(r.dateKey, r.dateKey, r.weight, {}));
+    // 全部有记录的日期（升序）
+    sorted.slice().reverse().forEach(function (r) {
+      allPoints.push(makePoint(r.dateKey, r.dateKey, r.weight, {}));
     });
   } else if (mode === 'day') {
-    // 最近 7 个自然日（今天在最后）
-    for (let i = 6; i >= 0; i--) {
-      const dateKey = shiftDateKey(todayKey, -i);
-      const rec = records[dateKey];
+    // 从最早一条记录当天到今天（至少展示近 7 天）；最多回溯 366 天
+    const minStart = shiftDateKey(todayKey, -(CHART_PAGE_SIZE - 1));
+    let startKey = earliestRecordKey && earliestRecordKey < minStart ? earliestRecordKey : minStart;
+    const maxStart = shiftDateKey(todayKey, -(MAX_DAY_CHART_DAYS - 1));
+    if (startKey < maxStart) startKey = maxStart;
+    let cur = startKey;
+    let guard = 0;
+    while (cur <= todayKey && guard <= MAX_DAY_CHART_DAYS + 7) {
+      const rec = records[cur];
       const weight = rec && isFinite(Number(rec.weight)) ? Number(rec.weight) : null;
-      points.push(makePoint(dateKey, dateKey, weight, {}));
+      allPoints.push(makePoint(cur, cur, weight, {}));
+      cur = shiftDateKey(cur, 1);
+      guard++;
     }
   } else {
-    // 最近 7 周：每个 7 天桶取该桶内最后一次记录
-    // 有记录的桶：范围带、状态与横轴标签都按该条记录的实际日期计算，避免用周末锚点高估范围；
-    // 空桶：仍用桶末尾锚点的日期显示参考范围。
-    for (let k = 6; k >= 0; k--) {
+    // 从今天往前按 7 天桶回溯到覆盖最早记录（至少 7 周，最多 60 周）；
+    // 有记录的桶：范围带、状态与横轴标签按该条记录实际日期；
+    // 空桶：按桶末尾锚点日期显示参考范围。
+    const earliestKey = earliestRecordKey || todayKey;
+    let weekCount = CHART_PAGE_SIZE;
+    while (weekCount < MAX_WEEK_CHART_BUCKETS) {
+      const earliestAnchor = shiftDateKey(todayKey, -7 * (weekCount - 1));
+      const earliestStart = shiftDateKey(earliestAnchor, -6);
+      if (earliestStart <= earliestKey) break;
+      weekCount++;
+    }
+    for (let k = weekCount - 1; k >= 0; k--) {
       const anchor = shiftDateKey(todayKey, -7 * k);
       const start = shiftDateKey(anchor, -6);
       let latestKey = '';
@@ -6212,25 +6275,48 @@ function buildChartSeries(options) {
       if (latestKey) {
         const weight = Number(records[latestKey].weight);
         const isToday = latestKey === todayKey;
-        points.push(makePoint(latestKey, latestKey, weight, {
+        allPoints.push(makePoint(latestKey, latestKey, weight, {
           isToday: isToday,
           dayLabel: isToday ? '今天' : shortDate(latestKey),
           subLabel: isToday ? '本周' : gestShort(latestKey, dueDate, true),
         }));
       } else {
         const isLast = k === 0;
-        points.push(makePoint(anchor, anchor, null, isLast
+        allPoints.push(makePoint(anchor, anchor, null, isLast
           ? { dayLabel: '今天', subLabel: '本周', isToday: true }
           : { dayLabel: shortDate(anchor), subLabel: gestShort(anchor, dueDate, true) }));
       }
     }
   }
 
+  const totalPoints = allPoints.length;
+  const totalPages = Math.max(1, Math.ceil(totalPoints / CHART_PAGE_SIZE));
+  let page = Number(opts.page);
+  if (!isFinite(page) || page < 0) page = 0;
+  page = Math.floor(page);
+  if (page >= totalPages) page = totalPages - 1;
+  let visible = [];
+  if (totalPoints > 0) {
+    const end = totalPoints - page * CHART_PAGE_SIZE;
+    const start = Math.max(0, end - CHART_PAGE_SIZE);
+    visible = allPoints.slice(start, end);
+  }
+  let rangeText = '';
+  if (visible.length) {
+    const first = shortDate(visible[0].dateKey);
+    const last = shortDate(visible[visible.length - 1].dateKey);
+    rangeText = first === last ? first : first + '–' + last;
+  }
+
   return {
     mode: mode,
-    points: points,
-    hasData: points.some(function (p) { return p.hasRecord; }),
-    hasBand: points.some(function (p) { return p.rangeLow !== null && p.rangeHigh !== null; }),
+    points: visible,
+    page: page,
+    totalPages: totalPages,
+    pageSize: CHART_PAGE_SIZE,
+    rangeText: rangeText,
+    hasData: allPoints.some(function (p) { return p.hasRecord; }),
+    hasBand: visible.some(function (p) { return p.rangeLow !== null && p.rangeHigh !== null; }),
   };
 }
 
@@ -6264,6 +6350,7 @@ function buildChartSeries(options) {
           adviceFor: adviceFor,
           buildAnalysis: buildAnalysis,
           CHART_MODES: CHART_MODES,
+          CHART_PAGE_SIZE: CHART_PAGE_SIZE,
           buildChartSeries: buildChartSeries
         };
       })();
@@ -6311,8 +6398,20 @@ function clampCenter(cx, width, minEdge, maxEdge) {
 function drawWeightChart(ctx, series) {
   if (!ctx) return false;
   const pts = (series && series.points) || [];
+  if (!pts.length) return false;
   const recorded = pts.filter(function (p) { return p.hasRecord; });
-  if (!recorded.length) return false;
+  const hasBandPoints = pts.some(function (p) {
+    return p.rangeLow !== null && p.rangeLow !== undefined && p.rangeHigh !== null && p.rangeHigh !== undefined;
+  });
+  if (!recorded.length && !hasBandPoints) {
+    // 翻到没有记录且无建议范围的时段：画一条居中提示，避免空白画布
+    ctx.fillStyle = '#ABA5A8';
+    ctx.font = '500 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('该时段暂无记录', CHART_W / 2, CHART_H / 2 - 6);
+    return true;
+  }
 
   const padL = 40;
   const padR = 16;
@@ -6360,7 +6459,7 @@ function drawWeightChart(ctx, series) {
   };
 
   // 1) 建议体重范围带：粉色填充 + 上下虚线
-  if (series && series.hasBand) {
+  if (hasBandPoints) {
     const bandPts = [];
     pts.forEach(function (p, i) {
       if (p.rangeLow !== null && p.rangeLow !== undefined && p.rangeHigh !== null && p.rangeHigh !== undefined) {
@@ -8217,30 +8316,121 @@ function formatBackupTime(ts, now) {
       // =====================================================
       // WEIGHT PAGE / RECORDS / PROFILE / NUM SHEET
       // =====================================================
-      function drawWeightChart() {
+      function weightChartNow() {
+        return (window.performance && typeof performance.now === 'function') ? performance.now() : Date.now();
+      }
+
+      function weightChartStageWidth() {
+        const canvas = $('weightChartCanvas');
+        const stage = canvas && canvas.parentElement;
+        return Math.max(200, Math.round((stage && stage.clientWidth) || 320));
+      }
+
+      function buildWeightChartSeriesForPage(page) {
+        const todayKey = dateKeyOf(new Date());
+        const dueDate = settings.dueDate;
+        const modeKey = Weight.CHART_MODES[weightView.chartMode] || 'week';
+        return Weight.buildChartSeries({
+          records: weightRecords,
+          profile: weightProfile,
+          dueDate: dueDate,
+          todayKey: todayKey,
+          mode: modeKey,
+          page: page
+        });
+      }
+
+      function drawWeightChartSlide(currentSeries, currentOffset, neighborSeries, neighborOffset) {
         if (currentPageId !== 'page-weight') return;
         const canvas = $('weightChartCanvas');
         if (!canvas) return;
-        const stage = canvas.parentElement;
-        const w = Math.max(200, Math.round((stage && stage.clientWidth) || 320));
+        const w = weightChartStageWidth();
         const h = Math.round((w * WeightChart.CHART_H) / WeightChart.CHART_W);
         const dpr = Math.min(3, window.devicePixelRatio || 1);
+        const cw = Math.round(w * dpr);
+        const ch = Math.round(h * dpr);
         canvas.style.height = h + 'px';
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
+        if (canvas.width !== cw || canvas.height !== ch) {
+          canvas.width = cw;
+          canvas.height = ch;
+        }
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (weightChartSeries && weightChartSeries.hasData) {
-          const k = (w / WeightChart.CHART_W) * dpr;
-          ctx.setTransform(k, 0, 0, k, 0, 0);
-          WeightChart.drawWeightChart(ctx, weightChartSeries);
-        }
+        ctx.clearRect(0, 0, cw, ch);
+        const k = (w / WeightChart.CHART_W) * dpr;
+        const drawAt = function (series, offsetCss) {
+          if (!series || !series.points || !series.points.length) return;
+          // 每页各自是一张完整图表快照（含自己的纵轴/范围带/标签），整页横向平移
+          ctx.save();
+          ctx.setTransform(k, 0, 0, k, offsetCss * dpr, 0);
+          WeightChart.drawWeightChart(ctx, series);
+          ctx.restore();
+        };
+        drawAt(currentSeries, currentOffset || 0);
+        if (neighborSeries) drawAt(neighborSeries, neighborOffset || 0);
+      }
+
+      function drawWeightChart() {
+        drawWeightChartSlide(weightChartSeries, 0, null, 0);
+      }
+
+      function cancelWeightChartAnim() {
+        if (!weightChartAnim) return;
+        const anim = weightChartAnim;
+        weightChartAnim = null;
+        if (anim.frame != null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(anim.frame);
+      }
+
+      function animateWeightChartSlide(currentSeries, neighborSeries, fromOffset, toOffset, sign, targetPage, duration) {
+        cancelWeightChartAnim();
+        const token = { frame: null };
+        weightChartAnim = token;
+        let start = null;
+        const width = weightChartStageWidth();
+        const step = function (now) {
+          if (weightChartAnim !== token) return;
+          if (start === null) start = now;
+          const elapsed = Math.max(0, now - start);
+          const t = duration > 0 ? Math.min(1, elapsed / duration) : 1;
+          const eased = 1 - Math.pow(1 - t, 3);
+          const offset = fromOffset + (toOffset - fromOffset) * eased;
+          const neighborOffset = (neighborSeries && sign) ? offset - sign * width : 0;
+          drawWeightChartSlide(currentSeries, offset, neighborSeries, neighborOffset);
+          if (t < 1) {
+            token.frame = requestAnimationFrame(step);
+          } else {
+            weightChartAnim = null;
+            if (targetPage !== weightChartPage) {
+              weightChartPage = targetPage;
+              renderWeightPage();
+            } else {
+              drawWeightChartSlide(currentSeries, 0, null, 0);
+            }
+          }
+        };
+        token.frame = requestAnimationFrame(step);
+      }
+
+      function animateWeightChartToPage(targetPage) {
+        if (weightChartAnim || weightChartDrag) return;
+        if (!weightChartSeries) return;
+        const total = weightChartSeries.totalPages || 1;
+        let next = Math.floor(Number(targetPage));
+        if (!isFinite(next)) return;
+        if (next < 0) next = 0;
+        if (next > total - 1) next = total - 1;
+        if (next === weightChartPage) return;
+        const neighborSeries = buildWeightChartSeriesForPage(next);
+        if (!neighborSeries) return;
+        const sign = next > weightChartPage ? 1 : -1;
+        const width = weightChartStageWidth();
+        animateWeightChartSlide(weightChartSeries, neighborSeries, 0, sign * width, sign, next, 190);
       }
 
       function renderWeightPage() {
         if (!$('weightHeadTitle')) return;
+        if (weightChartAnim) cancelWeightChartAnim();
         weightRecords = normalizeWeightRecords(loadJSON(STORAGE_WEIGHT_RECORDS_KEY, {}));
         weightProfile = normalizeWeightProfile(loadJSON(STORAGE_WEIGHT_PROFILE_KEY, {}));
         weightView = normalizeWeightView(loadJSON(STORAGE_WEIGHT_VIEW_KEY, null));
@@ -8302,15 +8492,19 @@ function formatBackupTime(ts, now) {
         $('weightDailyBody').textContent = analysis.dailyTip.body;
 
         $('weightChartMode').value = String(weightView.chartMode);
-        const modeKey = Weight.CHART_MODES[weightView.chartMode] || 'week';
-        weightChartSeries = Weight.buildChartSeries({
-          records: weightRecords,
-          profile: weightProfile,
-          dueDate: dueDate,
-          todayKey: todayKey,
-          mode: modeKey
-        });
+        weightChartSeries = buildWeightChartSeriesForPage(weightChartPage);
+        weightChartPage = weightChartSeries.page;
         $('weightChartEmpty').hidden = weightChartSeries.hasData;
+        const pager = $('weightChartPager');
+        if (pager) pager.hidden = !(weightChartSeries.totalPages > 1);
+        if (weightChartSeries.totalPages > 1) {
+          const rangeEl = $('weightChartRange');
+          if (rangeEl) rangeEl.textContent = weightChartSeries.rangeText;
+          const olderBtn = $('weightChartOlderBtn');
+          const newerBtn = $('weightChartNewerBtn');
+          if (olderBtn) olderBtn.classList.toggle('is-disabled', weightChartSeries.page >= weightChartSeries.totalPages - 1);
+          if (newerBtn) newerBtn.classList.toggle('is-disabled', weightChartSeries.page <= 0);
+        }
         drawWeightChart();
         requestAnimationFrame(drawWeightChart);
       }
@@ -8553,6 +8747,11 @@ function formatBackupTime(ts, now) {
           weightRecords = normalizeWeightRecords(next);
           saveJSON(STORAGE_WEIGHT_RECORDS_KEY, weightRecords);
           closeModal('numSheet');
+          if (st.purpose === 'weight') {
+            cancelWeightChartAnim();
+            weightChartDrag = null;
+            weightChartPage = 0;
+          }
           const toast = st.purpose === 'editWeight'
             ? '已保存'
             : (dateKey === todayKey ? '已记录今日体重' : `已记录 ${dateKey.slice(5).replace('-', '/')} 体重`);
@@ -9537,8 +9736,143 @@ function formatBackupTime(ts, now) {
         const idx = Number(e.target.value);
         weightView = { chartMode: (idx === 0 || idx === 1 || idx === 2) ? idx : 1 };
         saveJSON(STORAGE_WEIGHT_VIEW_KEY, weightView);
+        cancelWeightChartAnim();
+        weightChartDrag = null;
+        weightChartPage = 0;
         renderWeightPage();
       });
+
+      $('weightChartOlderBtn').addEventListener('click', () => {
+        if (!weightChartSeries || weightChartPage >= (weightChartSeries.totalPages || 1) - 1) return;
+        animateWeightChartToPage(weightChartPage + 1);
+      });
+      $('weightChartNewerBtn').addEventListener('click', () => {
+        if (weightChartPage <= 0) return;
+        animateWeightChartToPage(weightChartPage - 1);
+      });
+
+      function updateWeightChartDragVisual(drag) {
+        if (!weightChartSeries) return;
+        const width = weightChartStageWidth();
+        const page = weightChartPage;
+        const total = (weightChartSeries && weightChartSeries.totalPages) || 1;
+        const dx = drag.dx;
+        const dir = dx > 0 ? 1 : (dx < 0 ? -1 : 0);
+        const neighborPage = dir > 0 ? page + 1 : (dir < 0 ? page - 1 : -1);
+        if (!dir || neighborPage < 0 || neighborPage >= total) {
+          let offset = dx * 0.35;
+          const limit = width * 0.22;
+          if (offset > limit) offset = limit;
+          if (offset < -limit) offset = -limit;
+          drag.sign = 0;
+          drag.offset = offset;
+          drag.neighborPage = null;
+          drag.neighborSeries = null;
+          drawWeightChartSlide(weightChartSeries, offset, null, 0);
+          return;
+        }
+        if (drag.neighborPage !== neighborPage || !drag.neighborSeries) {
+          drag.neighborPage = neighborPage;
+          drag.neighborSeries = buildWeightChartSeriesForPage(neighborPage);
+        }
+        drag.sign = dir;
+        drag.offset = dx;
+        drawWeightChartSlide(weightChartSeries, dx, drag.neighborSeries, dx - dir * width);
+      }
+
+      (function initWeightChartSwipe() {
+        const stage = $('weightChartStage');
+        if (!stage) return;
+        stage.addEventListener('pointerdown', (e) => {
+          if (weightChartAnim || weightChartDrag || !weightChartSeries || (weightChartSeries.totalPages || 1) <= 1) return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          weightChartDrag = {
+            startX: e.clientX,
+            startY: e.clientY,
+            lastX: e.clientX,
+            lastTime: weightChartNow(),
+            dx: 0,
+            dy: 0,
+            velocity: 0,
+            active: false,
+            sign: 0,
+            offset: 0,
+            neighborPage: null,
+            neighborSeries: null,
+            pointerId: e.pointerId,
+          };
+          try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+        });
+        stage.addEventListener('pointermove', (e) => {
+          const drag = weightChartDrag;
+          if (!drag || drag.pointerId !== e.pointerId) return;
+          const dx = e.clientX - drag.startX;
+          const dy = e.clientY - drag.startY;
+          if (!drag.active) {
+            if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+            if (Math.abs(dy) > Math.abs(dx) * 1.1) {
+              weightChartDrag = null;
+              return;
+            }
+            drag.active = true;
+          }
+          const now = weightChartNow();
+          const dt = Math.max(1, now - drag.lastTime);
+          drag.velocity = (e.clientX - drag.lastX) / dt;
+          drag.lastX = e.clientX;
+          drag.lastTime = now;
+          drag.dx = dx;
+          drag.dy = dy;
+          updateWeightChartDragVisual(drag);
+        });
+        const finishPointer = (e, cancelled) => {
+          const drag = weightChartDrag;
+          if (!drag || drag.pointerId !== e.pointerId) return;
+          weightChartDrag = null;
+          try { stage.releasePointerCapture(e.pointerId); } catch (err) {}
+          if (!drag.active || weightChartAnim) return;
+          const width = weightChartStageWidth();
+          const page = weightChartPage;
+          const total = (weightChartSeries && weightChartSeries.totalPages) || 1;
+          let dx = drag.dx;
+          if (!cancelled && typeof e.clientX === 'number') {
+            const fdx = e.clientX - drag.startX;
+            const fdy = e.clientY - drag.startY;
+            if (Math.abs(fdx) >= 6 || Math.abs(fdx) >= Math.abs(fdy)) dx = fdx;
+          }
+          const dir = dx > 0 ? 1 : (dx < 0 ? -1 : 0);
+          const neighborPage = dir > 0 ? page + 1 : (dir < 0 ? page - 1 : -1);
+          const hasNeighbor = !cancelled && neighborPage >= 0 && neighborPage < total;
+          let neighborSeries = null;
+          if (hasNeighbor) {
+            neighborSeries = (drag.neighborPage === neighborPage && drag.neighborSeries)
+              ? drag.neighborSeries
+              : buildWeightChartSeriesForPage(neighborPage);
+          }
+          const offset = hasNeighbor ? dx : (drag.sign ? drag.offset : dx * 0.35);
+          if (hasNeighbor) {
+            drawWeightChartSlide(weightChartSeries, offset, neighborSeries, offset - dir * width);
+          }
+          const threshold = Math.max(36, width * 0.25);
+          const flick = !cancelled && Math.abs(drag.velocity) > 0.35 && (drag.velocity * dir > 0);
+          const change = hasNeighbor && (Math.abs(dx) >= threshold || flick);
+          if (change) {
+            animateWeightChartSlide(weightChartSeries, neighborSeries, offset, dir * width, dir, neighborPage, 190);
+          } else {
+            animateWeightChartSlide(
+              weightChartSeries,
+              hasNeighbor ? neighborSeries : null,
+              offset,
+              0,
+              hasNeighbor ? dir : 0,
+              page,
+              150
+            );
+          }
+        };
+        stage.addEventListener('pointerup', (e) => finishPointer(e, false));
+        stage.addEventListener('pointercancel', (e) => finishPointer(e, true));
+      })();
 
       $('weightRecordsList').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-more]');
