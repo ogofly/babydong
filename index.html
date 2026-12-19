@@ -1824,13 +1824,13 @@
           radial-gradient(95% 60% at 100% 100%, rgba(24, 92, 78, 0.26) 0%, rgba(24, 92, 78, 0) 60%);
       }
     }
-    .hub-gest, .hub-tile, .hub-quick-backup, .hub-tools-btn {
+    .hub-gest, .hub-tile, .hub-tools-btn {
       font-family: inherit;
       cursor: pointer;
       -webkit-appearance: none;
       appearance: none;
     }
-    .hub-foot-note { text-align: center; line-height: 1.5; margin-top: 5px; }
+    .hub-foot-note { text-align: center; line-height: 1.5; margin-top: 9px; }
 
 .chevron-right {
   width: 7px;
@@ -2008,59 +2008,6 @@
   flex-direction: column;
   align-items: center;
   padding: 0 20px calc(20px + env(safe-area-inset-bottom));
-}
-
-.hub-quick-backup {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 8px;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  font-size: 11px;
-  line-height: 1.5;
-  color: var(--text-muted);
-  max-width: 100%;
-}
-
-.hub-quick-backup:active { opacity: .65; }
-
-.hub-quick-backup-title {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-.hub-backup-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--coral);
-  flex-shrink: 0;
-}
-
-.hub-quick-backup-sep {
-  font-size: 10px;
-  color: var(--text-muted);
-  opacity: 0.65;
-}
-
-.hub-quick-backup-sub {
-  font-size: 11px;
-  color: var(--text-muted);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.hub-quick-backup-sub.is-dirty {
-  color: var(--coral-text);
-  font-weight: 600;
 }
 
 .hub-tools-btn {
@@ -3780,7 +3727,7 @@
           radial-gradient(95% 60% at 100% 100%, rgba(24, 92, 78, 0.26) 0%, rgba(24, 92, 78, 0) 60%);
       }
     }
-    .hub-tile, .hub-gest, .hub-quick-backup, .hub-tools-btn { -webkit-appearance: none; appearance: none; }
+    .hub-tile, .hub-gest, .hub-tools-btn { -webkit-appearance: none; appearance: none; }
     .wk-nav-bar {
       display: flex;
       align-items: center;
@@ -4031,12 +3978,6 @@
               <circle cx="9" cy="15.5" r="2" fill="var(--surface)"/>
             </svg>
             <span>工具与数据</span>
-          </button>
-          <button class="hub-quick-backup" id="hubQuickBackupBtn" type="button">
-            <span class="hub-quick-backup-title">备份到微信</span>
-            <span class="hub-backup-dot" id="hubBackupDot" hidden></span>
-            <span class="hub-quick-backup-sep">·</span>
-            <span class="hub-quick-backup-sub" id="hubBackupSummary"></span>
           </button>
           <span class="hub-foot-note">数据仅存本机浏览器，清理网站数据或换机会丢失</span>
         </div>
@@ -8241,20 +8182,10 @@ function formatBackupTime(ts, now) {
         const hasData = Backup.hasBackupData(input);
         const dirty = hasData && Backup.dataSignature(input) !== backupMeta.signature;
         const lastText = Backup.formatBackupTime(backupMeta.lastBackupAt, Date.now());
-        const summary = dirty
-          ? '有新记录待备份'
-          : (backupMeta.lastBackupAt ? '上次备份：' + lastText : '发给文件传输助手或自己');
         const toolsDesc = backupMeta.lastBackupAt
           ? '上次备份：' + lastText + (dirty ? ' · 有新记录待备份' : '')
           : (dirty ? '尚未备份 · 有新记录待备份' : '尚未备份 · 发给文件传输助手或自己');
 
-        const hubSummary = $('hubBackupSummary');
-        if (hubSummary) {
-          hubSummary.textContent = summary;
-          hubSummary.classList.toggle('is-dirty', dirty);
-        }
-        const hubDot = $('hubBackupDot');
-        if (hubDot) hubDot.hidden = !dirty;
         const desc = $('menuBackupDesc');
         if (desc) {
           desc.textContent = toolsDesc;
@@ -9513,7 +9444,6 @@ function formatBackupTime(ts, now) {
       $('hubGestationBtn').addEventListener('click', () => navigateToPage('page-gestation'));
       $('hubGoFetal').addEventListener('click', () => navigateToPage('page-fetal'));
       $('hubGoWeight').addEventListener('click', () => navigateToPage('page-weight'));
-      $('hubQuickBackupBtn').addEventListener('click', exportJSON);
 
       $('menuReportBtn').addEventListener('click', () => {
         if (!hasAnyRecords()) {
