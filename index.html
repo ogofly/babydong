@@ -4038,6 +4038,65 @@
     .c-act { width: 52px; }
     .wr-more-btn { width: 44px; height: 44px; }
     .doc-copy-link, .doc-open-link { min-height: 40px; }
+
+    /* ==================== THEME / NAV / CARD HEADER FIXES ==================== */
+    .wk-nav-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      column-gap: 8px;
+    }
+    .wk-nav-bar .wk-nav-btn { justify-self: start; }
+    .wk-nav-bar .weight-nav-title,
+    .wk-nav-bar .doc-nav-title {
+      position: static;
+      transform: none;
+      justify-self: center;
+      text-align: center;
+      white-space: nowrap;
+      margin: 0;
+      pointer-events: none;
+    }
+    .wk-nav-bar .weight-nav-right { justify-self: end; }
+    .wk-nav-bar .wk-nav-spacer { justify-self: end; }
+    .wk-head-inner { padding-top: 4px; }
+    .wk-head-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-height: 36px;
+    }
+    .wk-head-title {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+    .wk-profile-entry {
+      position: static;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--coral-soft);
+      border: 0.5px solid var(--coral-border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--coral-text);
+      line-height: 1.4;
+      box-sizing: border-box;
+      top: auto;
+      right: auto;
+    }
+    .wk-head-weight-row { margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -4367,8 +4426,10 @@
           <!-- 顶部：今日体重 / 比较 / 建议范围 -->
           <div class="wk-card wk-head-card">
             <div class="wk-head-inner">
-              <button class="wk-profile-entry" id="weightProfileEntry" type="button">档案 ›</button>
-              <span class="wk-head-title" id="weightHeadTitle">今日体重</span>
+              <div class="wk-head-top">
+                <span class="wk-head-title" id="weightHeadTitle">今日体重</span>
+                <button class="wk-profile-entry" id="weightProfileEntry" type="button">档案 ›</button>
+              </div>
               <div class="wk-head-weight-row">
                 <span class="wk-head-weight tabular" id="weightHeadWeight">--</span>
                 <span class="wk-head-unit">kg</span>
@@ -5113,6 +5174,7 @@
         darkMedia.addEventListener('change', () => {
           syncThemeColor();
           if (currentPageId === 'page-history') renderTrendChart();
+          if (currentPageId === 'page-weight') drawWeightChart();
         });
       }
 
@@ -6433,6 +6495,32 @@ const CHART_H = 212;
 
 const BAND_FILL = 'rgba(243, 165, 192, 0.16)';
 const BAND_STROKE = '#E4A0B7';
+const PALETTES = {
+  light: {
+    bandFill: BAND_FILL,
+    bandStroke: BAND_STROKE,
+    grid: '#F0ECEE',
+    axis: '#ABA5A8',
+    day: '#8F8A8C',
+    line: '#22A98E',
+    dotFill: '#FFFFFF',
+    todayBg: 'rgba(34, 169, 142, 0.14)',
+    todayText: '#1C9B82',
+    hint: '#ABA5A8',
+  },
+  dark: {
+    bandFill: 'rgba(243, 165, 192, 0.13)',
+    bandStroke: '#B98297',
+    grid: '#312C2E',
+    axis: '#8B8386',
+    day: '#9A9295',
+    line: '#45CBAE',
+    dotFill: '#211E1F',
+    todayBg: 'rgba(69, 203, 174, 0.16)',
+    todayText: '#63DCC1',
+    hint: '#8B8386',
+  },
+};
 const TICK_STEPS = [0.5, 1, 2, 2.5, 5, 10, 20];
 
 function roundFix(v) {
@@ -6465,8 +6553,9 @@ function clampCenter(cx, width, minEdge, maxEdge) {
   return Math.max(lo, Math.min(hi, cx));
 }
 
-function drawWeightChart(ctx, series) {
+function drawWeightChart(ctx, series, options) {
   if (!ctx) return false;
+  const palette = (options && options.theme === 'dark') ? PALETTES.dark : PALETTES.light;
   const pts = (series && series.points) || [];
   if (!pts.length) return false;
   const recorded = pts.filter(function (p) { return p.hasRecord; });
@@ -6475,7 +6564,7 @@ function drawWeightChart(ctx, series) {
   });
   if (!recorded.length && !hasBandPoints) {
     // 翻到没有记录且无建议范围的时段：画一条居中提示，避免空白画布
-    ctx.fillStyle = '#ABA5A8';
+    ctx.fillStyle = palette.hint;
     ctx.font = '500 11px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -6545,12 +6634,12 @@ function drawWeightChart(ctx, series) {
       const height = Math.max(1, Math.abs(bp.low - bp.high));
       ctx.beginPath();
       ctx.rect(left, top, right - left, height);
-      ctx.fillStyle = BAND_FILL;
+      ctx.fillStyle = palette.bandFill;
       ctx.fill();
 
       ctx.save();
       ctx.setLineDash([4, 3]);
-      ctx.strokeStyle = BAND_STROKE;
+      ctx.strokeStyle = palette.bandStroke;
       ctx.lineWidth = 1.1;
       [bp.high, bp.low].forEach(function (y) {
         ctx.beginPath();
@@ -6569,12 +6658,12 @@ function drawWeightChart(ctx, series) {
         ctx.lineTo(bandPts[idx].x, bandPts[idx].low);
       }
       ctx.closePath();
-      ctx.fillStyle = BAND_FILL;
+      ctx.fillStyle = palette.bandFill;
       ctx.fill();
 
       ctx.save();
       ctx.setLineDash([4, 3]);
-      ctx.strokeStyle = BAND_STROKE;
+      ctx.strokeStyle = palette.bandStroke;
       ctx.lineWidth = 1.1;
       [true, false].forEach(function (top) {
         ctx.beginPath();
@@ -6596,18 +6685,18 @@ function drawWeightChart(ctx, series) {
     const val = roundFix(yMin + i * step);
     const y = yAt(val);
     ctx.beginPath();
-    ctx.strokeStyle = '#F0ECEE';
+    ctx.strokeStyle = palette.grid;
     ctx.lineWidth = 1;
     ctx.moveTo(padL, y);
     ctx.lineTo(CHART_W - padR, y);
     ctx.stroke();
-    ctx.fillStyle = '#ABA5A8';
+    ctx.fillStyle = palette.axis;
     ctx.font = '500 9.5px sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText(formatTick(val), padL - 6, y + 3.5);
   }
   // kg 单位
-  ctx.fillStyle = '#ABA5A8';
+  ctx.fillStyle = palette.axis;
   ctx.font = '500 9px sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('kg', 4, 12);
@@ -6623,7 +6712,7 @@ function drawWeightChart(ctx, series) {
       if (idx === 0) ctx.moveTo(item.x, item.y);
       else ctx.lineTo(item.x, item.y);
     });
-    ctx.strokeStyle = '#22A98E';
+    ctx.strokeStyle = palette.line;
     ctx.lineWidth = 2;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
@@ -6634,7 +6723,7 @@ function drawWeightChart(ctx, series) {
   ptsWithX.forEach(function (item) {
     ctx.beginPath();
     ctx.arc(item.x, item.y, 4, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = palette.dotFill;
     ctx.fill();
     ctx.strokeStyle = item.p.color;
     ctx.lineWidth = 2.4;
@@ -6676,19 +6765,19 @@ function drawWeightChart(ctx, series) {
       ctx.lineTo(pillX, pillY + r);
       ctx.arcTo(pillX, pillY, pillX + r, pillY, r);
       ctx.closePath();
-      ctx.fillStyle = 'rgba(34, 169, 142, 0.14)';
+      ctx.fillStyle = palette.todayBg;
       ctx.fill();
-      ctx.fillStyle = '#1C9B82';
+      ctx.fillStyle = palette.todayText;
       ctx.fillText(p.dayLabel, pillCx, line1Y);
     } else {
-      ctx.fillStyle = '#8F8A8C';
+      ctx.fillStyle = palette.day;
       ctx.fillText(p.dayLabel, dayCx, line1Y);
     }
 
     const sub = p.subLabel || '';
     if (sub) {
       ctx.font = '400 9px sans-serif';
-      ctx.fillStyle = '#ABA5A8';
+      ctx.fillStyle = palette.axis;
       const subW = textWidth(ctx, sub, 9);
       const subCx = clampCenter(x, subW, 2, CHART_W - 2);
       ctx.fillText(sub, subCx, line2Y);
@@ -8434,7 +8523,7 @@ function formatBackupTime(ts, now) {
           // 每页各自是一张完整图表快照（含自己的纵轴/范围带/标签），整页横向平移
           ctx.save();
           ctx.setTransform(k, 0, 0, k, offsetCss * dpr, 0);
-          WeightChart.drawWeightChart(ctx, series);
+          WeightChart.drawWeightChart(ctx, series, { theme: darkMedia.matches ? 'dark' : 'light' });
           ctx.restore();
         };
         drawAt(currentSeries, currentOffset || 0);

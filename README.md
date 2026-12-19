@@ -44,3 +44,8 @@ python3 -m http.server 8787
 ```
 
 GitHub Pages：将本仓库 `main` 分支根目录设为 Pages 来源即可（当前已发布：https://ogofly.github.io/babydong/）。更新后 `sw.js` 的 `CACHE_NAME` 需同步变更以刷新缓存。
+
+## 外观与主题
+
+- 自动跟随系统浅色/深色模式：页面配色（CSS 变量）、体重图表画布配色与浏览器主题色都会实时切换。
+- 体重/记录/指南页顶部标题居中显示；体重顶部卡「档案 ›」位于标题行右侧，不悬浮遮挡标题。
