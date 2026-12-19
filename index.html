@@ -2118,7 +2118,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 4px;
+  padding-top: 32px;
 }
 
 .wk-head-card::before {
@@ -3968,6 +3968,76 @@
     .sync-modal-actions { display: flex; flex-direction: column; gap: 8px; }
     .dialog-btn[disabled] { opacity: 0.55; cursor: default; }
 
+    /* ==================== LARGER TOUCH TARGETS (weight tool) ==================== */
+    .weight-nav-right {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-height: 40px;
+      padding: 0 2px 0 12px;
+      box-sizing: border-box;
+    }
+    .wk-nav-btn { width: 44px; height: 44px; }
+    .wk-nav-spacer { width: 44px; }
+    .wk-profile-entry {
+      top: -13px;
+      right: -6px;
+      display: inline-flex;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 13px;
+      font-size: 12px;
+      box-sizing: border-box;
+    }
+    .wk-filter-select {
+      min-height: 40px;
+      padding: 0 34px 0 14px;
+      font-size: 13px;
+      box-sizing: border-box;
+    }
+    .wk-filter-select-wrap::after { right: 13px; }
+    .wk-pager-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 0 12px;
+      font-size: 12px;
+      box-sizing: border-box;
+    }
+    .wk-profile-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 0 14px;
+      font-size: 12.5px;
+      box-sizing: border-box;
+    }
+    .wk-doc-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 4px 0 12px;
+      font-size: 12.5px;
+      box-sizing: border-box;
+    }
+    .ps-head { padding: 9px 50px; }
+    .ps-close { width: 40px; height: 40px; right: 8px; top: 4px; font-size: 22px; padding: 0; }
+    .ps-link { min-height: 44px; font-size: 12.5px; padding: 6px 8px; box-sizing: border-box; }
+    .ns-head-btn { min-width: 56px; min-height: 40px; display: inline-flex; align-items: center; padding: 0 4px; box-sizing: border-box; }
+    .ns-ok { justify-content: flex-end; }
+    .ns-trash { width: 40px; height: 40px; right: 22px; }
+    .ns-trash-img { width: 21px; height: 21px; }
+    .ns-date-row { min-height: 44px; padding: 8px 12px; box-sizing: border-box; }
+    .ns-date-input { min-height: 36px; }
+    .ns-quick { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 15px; font-size: 12.5px; box-sizing: border-box; }
+    .wr-head .wr-th.c-bmi { padding: 10px 8px; margin: -10px -8px; box-sizing: border-box; }
+    .wr-row { padding: 11px 8px 11px 16px; }
+    .c-act { width: 52px; }
+    .wr-more-btn { width: 44px; height: 44px; }
+    .doc-copy-link, .doc-open-link { min-height: 40px; }
   </style>
 </head>
 <body>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pregnancy-tools-pwa-v7.2.0';
+const CACHE_NAME = 'pregnancy-tools-pwa-v7.2.1';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
